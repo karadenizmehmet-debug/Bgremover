@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Mehmet Karadeniz, 2026-2027">
 <meta name="copyright" content="© Mehmet Karadeniz, 2026-2027. Tüm hakları saklıdır.">
-<meta name="version" content="3.29">
+<meta name="version" content="3.29.1">
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -275,7 +275,7 @@
 </head>
 <body>
 <div id="dskBar" hidden></div>
-<h1>e-Okul Fotoğraf Düzenleme Otomasyonu <small style="font-size:.7rem;font-weight:400;color:var(--mut);white-space:nowrap">v3.29</small><button type="button" id="temaDugme" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn"></button></h1>
+<h1>e-Okul Fotoğraf Düzenleme Otomasyonu <small style="font-size:.7rem;font-weight:400;color:var(--mut);white-space:nowrap">v3.29.1</small><button type="button" id="temaDugme" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn"></button></h1>
 <p class="sub">Arka planı değiştirir, yüzü ortalar, e-Okul boyutuna getirir. Her şey telefonda işlenir, fotoğraflar internete gönderilmez.</p>
 
 <section>
@@ -758,33 +758,40 @@
       feature_extractor_type: "ImageFeatureExtractor", image_std: [1, 1, 1], resample: 2, rescale_factor: 0.00392156862745098, size: { width: 1024, height: 1024 } } }, m: null, p: null },
     modnet: { id: "Xenova/modnet", ad: "MODNet", cfg: {}, proc: {}, m: null, p: null }
   };
+  // transformers.js 3.0.2: ilk oturum açılamazsa (ör. ekran kartı yok) aynı kopyada CPU oturumu da açılmıyor;
+  // bu yüzden CPU'ya geçerken kütüphanenin taze bir kopyası yüklenir.
+  let tfTaze = false;
+  function cpuyaGec() { rmCpu = true; tf = null; tfTaze = true; for (const T of Object.values(TFM)) { T.m = null; T.p = null; } }
   async function loadRmbg(k = "rmbg") {
     const T = TFM[k]; if (T.m) return;
     msg("Model hazırlanıyor (ilk seferde indirilir, internet gerekir)...");
-    tf = tf || await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2");
-    const { AutoModel, AutoProcessor, env } = tf;
-    env.allowLocalModels = false; env.useBrowserCache = true;
+    // kullanılabilir ekran kartı var mı, baştan sorulur
+    let f16 = false;
+    if (!rmCpu) try { const g = navigator.gpu && await navigator.gpu.requestAdapter(); if (g) f16 = g.features.has("shader-f16"); else rmCpu = true; } catch (e) { rmCpu = true; }
+    const tfAl = async () => {
+      tf = tf || await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2" + (tfTaze ? "?cpu" : ""));
+      tf.env.allowLocalModels = false; tf.env.useBrowserCache = true;
+      T.p = T.p || await tf.AutoProcessor.from_pretrained(T.id, T.proc);
+    };
     const progress_callback = p => { if (p.status === "progress" && p.progress != null) msg(T.ad + " modeli indiriliyor: %" + Math.round(p.progress)); };
-    T.p = T.p || await AutoProcessor.from_pretrained(T.id, T.proc);
-    const tries = [["webgpu", "fp16", "GPU"], ["webgpu", "fp32", "GPU"], ["wasm", "q8", "CPU"]];
+    const tries = [...(rmCpu ? [] : [...(f16 ? [["webgpu", "fp16", "GPU"]] : []), ["webgpu", "fp32", "GPU"]]), ["wasm", "q8", "CPU"]];
     let lastErr = null;
     for (const [device, dtype, label] of tries) {
-      if (rmCpu && device !== "wasm") continue;
-      try { T.m = await AutoModel.from_pretrained(T.id, { ...T.cfg, device, dtype, progress_callback }); T.dev = rmDev = label; return; }
+      if (device === "wasm" && !rmCpu) cpuyaGec();
+      try { await tfAl(); T.m = await tf.AutoModel.from_pretrained(T.id, { ...T.cfg, device, dtype, progress_callback }); T.dev = rmDev = label; return; }
       catch (e) { console.warn(T.ad + " yükleme", device, dtype, e); lastErr = e; }
     }
     throw lastErr;
   }
   async function rmbgCut(blob, k) {
     const T = TFM[k];
-    const { RawImage } = tf;
-    const image = await RawImage.fromBlob(blob);
+    const image = await tf.RawImage.fromBlob(blob);
     const { pixel_values } = await T.p(image);
     let out;
     try { out = await T.m({ input: pixel_values }); }
     catch (e) {   // ekran kartı bağlantısı koptu / bellek yetmedi: kalan fotoğraflar CPU ile sürer
       if (T.dev === "CPU") throw e;
-      console.warn("GPU hatası, CPU'ya geçiliyor", e); rmCpu = true; T.m = null;
+      console.warn("GPU hatası, CPU'ya geçiliyor", e); cpuyaGec();
       msg("Ekran kartı hatası: CPU ile devam ediliyor (daha yavaş)...");
       await loadRmbg(k); out = await T.m({ input: pixel_values });
     }
@@ -794,7 +801,7 @@
     const td = t[0], src = td.data, u8 = new Uint8ClampedArray(src.length);
     for (let i = 0; i < src.length; i++) u8[i] = src[i] * 255;
     cleanAlpha(u8, td.dims[td.dims.length - 1], td.dims[td.dims.length - 2]);   // benek / kalıntı temizliği 1024 px maskede (hızlı)
-    const mask = await new RawImage(u8, td.dims[td.dims.length - 1], td.dims[td.dims.length - 2], 1).resize(image.width, image.height);
+    const mask = await new tf.RawImage(u8, td.dims[td.dims.length - 1], td.dims[td.dims.length - 2], 1).resize(image.width, image.height);
     const bmp = await createImageBitmap(blob);
     const c = document.createElement("canvas"); c.width = image.width; c.height = image.height;
     const x = c.getContext("2d", { willReadFrequently: true });
