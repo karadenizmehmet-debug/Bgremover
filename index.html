@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Mehmet Karadeniz, 2026-2027">
 <meta name="copyright" content="© Mehmet Karadeniz, 2026-2027. Tüm hakları saklıdır.">
-<meta name="version" content="3.27.1">
+<meta name="version" content="3.28">
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -123,6 +123,26 @@
   .it.ok{cursor:pointer}
   #ed{position:fixed;inset:0;background:rgba(2,6,23,.96);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
   #ed[hidden]{display:none}
+  .sw{padding:0}
+  a{color:var(--acc)}
+  .it[hidden]{display:none}
+  .adv{margin-top:12px}.adv>summary{cursor:pointer;padding:10px 0;color:var(--mut);font-size:.9rem}
+  .flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.flt[hidden]{display:none}
+  .flt button{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:9px 13px;font:inherit;font-size:.82rem;cursor:pointer}
+  .flt button[aria-pressed=true]{background:var(--acc);color:#04202e;border-color:var(--acc);font-weight:700}
+  #ata{position:fixed;inset:0;background:var(--bg);z-index:46;display:flex;justify-content:center;padding:12px}
+  #ata[hidden]{display:none}
+  .atabox{width:100%;max-width:460px;display:flex;flex-direction:column;min-height:0}
+  .atabox .row{flex-wrap:nowrap}.atabox .row .btn{flex:1;padding:11px 6px;font-size:.88rem}
+  #ataF{display:block;height:34vh;max-width:100%;object-fit:contain;margin:8px auto;border-radius:8px;background:#fff}
+  #ataAra{width:100%;padding:10px;border-radius:10px;background:var(--card);color:var(--txt);border:1px solid var(--line);font:inherit;margin:8px 0}
+  #ataL{flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+  #ataL button{flex:0 0 auto;text-align:left;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;cursor:pointer}
+  #ataL button.on{border-color:var(--ok);border-width:2px}#ataL button.dolu{opacity:.55}
+  #ataL button b{display:inline-block;min-width:3.4em}
+  :root[data-theme="light"] .it .del,:root[data-theme="light"] .it .orj{background:rgba(255,255,255,.88)}:root[data-theme="light"] .it .orj{color:#1d4ed8}:root[data-theme="light"] .it .del{color:#b91c1c}
+  :root[data-theme="light"] .it .orj.on{background:#2563eb;color:#fff}
+  :root[data-theme="light"] .it .no.dup{background:#fee2e2}
   #sor{position:fixed;inset:0;background:rgba(2,6,23,.75);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
   #sor[hidden]{display:none}
   .sorbox{width:100%;max-width:400px;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -253,7 +273,7 @@
 </head>
 <body>
 <div id="dskBar" hidden></div>
-<h1>e-Okul Fotoğraf Düzenleme Otomasyonu <small style="font-size:.7rem;font-weight:400;color:var(--mut);white-space:nowrap">v3.27.1</small><button type="button" id="temaDugme" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn"></button></h1>
+<h1>e-Okul Fotoğraf Düzenleme Otomasyonu <small style="font-size:.7rem;font-weight:400;color:var(--mut);white-space:nowrap">v3.28</small><button type="button" id="temaDugme" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn"></button></h1>
 <p class="sub">Arka planı değiştirir, yüzü ortalar, e-Okul boyutuna getirir. Her şey telefonda işlenir, fotoğraflar internete gönderilmez.</p>
 
 <section>
@@ -268,10 +288,10 @@
 </section>
 
 <section>
-  <div class="row" id="sw"></div>
-  <label class="l">Özel renk</label>
-  <input type="color" id="custom" value="#ffffff">
+  <label class="l" style="margin-top:0" for="custom">Arka plan rengi (sondaki kutu: özel renk)</label>
+  <div class="row"><div class="row" id="sw"></div><input type="color" id="custom" value="#ffffff" aria-label="Özel renk"></div>
 
+  <details class="adv"><summary>⚙ Gelişmiş ayarlar (kadraj, model, boyut)</summary>
   <label class="l">Yakınlık: <b id="zv">100</b>%</label>
   <input type="range" id="zoom" min="80" max="130" step="5" value="100">
 
@@ -317,10 +337,13 @@
   <label class="chk"><input type="checkbox" id="fx_defringe" checked><span>Kenar rengi temizleme<small>Saç ve omuz kenarındaki eski arka plan rengini siler. Yeni işlenen fotoğraflara uygulanır.</small></span></label>
   <label class="chk"><input type="checkbox" id="fx_expo" checked><span>Işık eşitleme (hafif)<small>Çok koyu ya da çok parlak çekilenleri grubun ortalamasına yaklaştırır. Cilt tonunu zorla eşitlemez, en fazla %10-12 düzeltir.</small></span></label>
   <label class="chk"><input type="checkbox" id="fx_sharp" checked><span>Hafif keskinleştirme<small>Küçültmeden sonra yüz detayını geri getirir.</small></span></label>
+  </details>
 </section>
 
 <section>
-  <button class="btn" id="start" disabled>Başlat</button>
+  <button class="btn" id="start" disabled>▶ Başlat: arka planı sil, kadrajla</button>
+  <button class="btn sec" id="stop" type="button" hidden>⏹ Durdur</button>
+  <button class="btn sec" id="retry" type="button" style="margin-top:8px" hidden></button>
   <div id="bar"><i></i></div>
   <div id="msg"></div>
 </section>
@@ -328,6 +351,8 @@
 <section id="warnBox" hidden></section>
 
 <section>
+  <div id="flt" class="flt" role="group" aria-label="Fotoğrafları süz" hidden></div>
+  <button class="btn sec" id="ataBtn" type="button" style="margin:0 0 10px" hidden>🔢 Numaraları sınıf listesinden ata</button>
   <div id="grid"></div>
 </section>
 
@@ -398,6 +423,17 @@
       <option value="no">Dosya adı: 1234.jpg (sadece okul no)</option>
     </select></div>
     <div class="row"><button class="btn sec" id="lstX" type="button">Vazgeç</button><button class="btn sec" id="lstDel" type="button">Listeyi sil</button><button class="btn" id="lstSave" type="button">Kaydet</button></div>
+  </div>
+</div>
+
+<div id="ata" role="dialog" aria-modal="true" aria-label="Numara atama" hidden>
+  <div class="atabox">
+    <div class="row"><b id="ataT" style="flex:1"></b><button class="btn sec" id="ataX" type="button" style="flex:0 0 auto;padding:11px 16px">Bitti</button></div>
+    <img id="ataF" alt="Numara atanacak fotoğraf">
+    <div class="row"><button class="btn sec" id="ataG" type="button">◀ Önceki</button><button class="btn sec" id="ataS" type="button">Sonraki ▶</button><button class="btn sec" id="ataSil" type="button">Numarayı sil</button></div>
+    <input id="ataAra" type="search" placeholder="İsim ya da numara ara" aria-label="İsim ya da numara ara" autocomplete="off">
+    <div id="ataL"></div>
+    <button class="btn sec" id="ataSira" type="button">⇊ Buradan sonrasını liste sırasıyla doldur</button>
   </div>
 </div>
 
@@ -501,7 +537,7 @@
   }
   async function persistCut(it) {
     try {
-      if (!it.cut) return;
+      if (!it.cut || it.cutBlob) return;
       const c = document.createElement("canvas"); c.width = it.cut.width; c.height = it.cut.height; c.getContext("2d").drawImage(it.cut, 0, 0);
       it.cutBlob = await new Promise(r => c.toBlob(r, "image/png"));
       persist(it);
@@ -526,7 +562,7 @@
   // ---------- renk seçimi ----------
   const swBox = $("#sw");
   COLORS.forEach(([n, c], i) => {
-    const d = document.createElement("div");
+    const d = document.createElement("button"); d.type = "button"; d.setAttribute("aria-label", n);
     d.className = "sw" + (i === 0 ? " on" : ""); d.title = n; d.style.background = c;
     d.onclick = () => setBg(c); swBox.appendChild(d);
   });
@@ -638,7 +674,7 @@
       if (busy || it.inQ) { msg("İşlem sürerken değiştirilemez, bitince dene."); return; }
       if (!it.file) return;
       it.orj = !it.orj; ob.classList.toggle("on", it.orj); persist(it);
-      if (!it.orj && !it.cut) { if (it.url) URL.revokeObjectURL(it.url); it.blob = null; it.url = null; it.el.querySelector(".ph").textContent = "⚠"; setSt(it, "hata", "er"); updateWarnBox(); msg("Orijinal geri alındı (bu fotoğraf işlenemedi)."); return; }
+      if (!it.orj && !kesikVar(it)) { if (it.url) URL.revokeObjectURL(it.url); it.blob = null; it.url = null; it.el.querySelector(".ph").textContent = "⚠"; setSt(it, "hata", "er"); updateWarnBox(); msg("Orijinal geri alındı (bu fotoğraf işlenemedi)."); return; }
       try { await renderItem(it); msg(it.orj ? "Orijinal arka plana döndü (e-Okul boyutunda). Geri almak için ↺'ye tekrar dokun." : "İşlenmiş haline döndü."); }
       catch (er) { it.orj = !it.orj; ob.classList.toggle("on", it.orj); persist(it); msg("Değiştirilemedi: " + (er.message || er)); }
     };
@@ -658,7 +694,7 @@
     else if (it.file) it.name = (it.file.name || "foto").replace(/\.[^.]+$/, "") + ".jpg";
     it.el.querySelector(".nm").textContent = nmText(it);
     it.el.querySelector(".no").value = v;
-    persist(it); noIsaret();
+    persist(it); noIsaret(); suzSonra();
     if (v && st) msg(v + " → " + st.name);
   }
   // aynı sınıfta aynı numara iki fotoğrafta varsa kırmızı (yanlış öğrenciye yüklenmesin)
@@ -758,7 +794,7 @@
     }
     for (let i = 0; i < a.length; i++) d[i * 4 + 3] = a[i];
     x.putImageData(id, 0, 0);
-    return new Promise(r => c.toBlob(r, "image/png"));
+    return c;
   }
 
   // ---------- hazırlık ----------
@@ -966,6 +1002,7 @@
     return w;
   }
   function updateWarnBox() {
+    suzSonra();
     const box = $("#warnBox"), bad = items.filter(i => i.blob && !i.orj && warnsOf(i).length);
     box.hidden = !bad.length; box.textContent = "";
     if (!bad.length) return;
@@ -1136,7 +1173,7 @@
   // Alt köşelerde boşluk varsa kadrajı en fazla shiftMax kadar kaydırır, yetmezse en fazla %24 yakınlaştırır (yüz ortada kalsın).
   // headT verilmişse (baş üstü boşluğu oranı) her fotoğrafta başın tepesi kadrajın üstünden aynı uzaklığa konur.
   function bestFrame(it, W, H, zoom, eyePct, headT, shiftMax, byHead) {
-    const w = it.cut.width, h = it.cut.height, { ey, ec } = it.face;
+    const w = it.cw || it.cut.width, h = it.ch || it.cut.height, { ey, ec } = it.face;
     let best = null;
     for (let i = 0; i <= 12; i++) {
       const z = zoom * (1 + 0.02 * i);
@@ -1425,7 +1462,7 @@
       updateWarnBox(); return;
     }
     const [W, H] = $("#size").value.split("x").map(Number);
-    updateGains();
+    updateGains(); await kesikAc(it);
     const blob = await encode(render(it, W, H));
     if (it.url) URL.revokeObjectURL(it.url);
     it.blob = blob; it.url = URL.createObjectURL(blob);
@@ -1435,6 +1472,24 @@
     updateWarnBox();
   }
 
+  // Bellek: kesik görüntü ~12 MB; 40 fotoğrafta 500 MB'ı buluyordu. En son kullanılan 8 tanesi açık tutulur,
+  // gerisi PNG kopyasından (cutBlob) gerektiğinde yeniden açılır.
+  const ACIK = 8, acikS = [];
+  const kesikVar = it => !!(it.cut || it.cutBlob);
+  function kesikDokun(it) {
+    const i = acikS.indexOf(it); if (i >= 0) acikS.splice(i, 1);
+    acikS.push(it);
+    for (let k = 0; k < acikS.length && acikS.length > ACIK;) {
+      const o = acikS[k];
+      if (items.includes(o) && (!o.cutBlob || o === it || o === ed.it || o === cam.it)) { k++; continue; }
+      acikS.splice(k, 1); if (o.cut) { if (o.cut.close) o.cut.close(); o.cut = null; }
+    }
+  }
+  async function kesikAc(it) {
+    if (!it.cut && it.cutBlob) { const b = await createImageBitmap(it.cutBlob); if (it.cut) b.close(); else it.cut = b; }
+    if (it.cut) kesikDokun(it);
+    return it.cut;
+  }
   // fotoğrafın hangi ayarlarla çizildiği: ayar değişince eskiyenler ZIP / gönderim öncesi mutlaka yenilenir
   const ayarSig = () => [bg, ...["zoom", "shift", "align", "hcenter", "head", "top", "size"].map(k => $("#" + k).value), $("#fx_expo").checked, $("#fx_sharp").checked].join("|");
   async function tazele() {
@@ -1448,7 +1503,7 @@
     tm = setTimeout(async () => {
       if (busy) { schedule(); return; }   // işlem sürerken değişen ayar kaybolmasın: bitince uygulanır
       const my = ++token;
-      for (const it of items) { if ((it.cut || it.orj) && my === token) await renderItem(it); }
+      for (const it of items) { if ((kesikVar(it) || it.orj) && my === token) await renderItem(it); }
     }, 250);
   }
 
@@ -1477,9 +1532,13 @@
     try { it.face = await withTimeout(findFace(src), 15000); } catch (e) { console.warn("yüz", e); it.face = null; }
     it.lum = it.face ? faceLum(it) : 0;
     try { it.bgq = await bgCheck(src, it.cut); } catch (e) { console.warn("arka plan ölçümü", e); it.bgq = null; }
-    if (!test) persistLater(it);   // arka planı silinmiş hali saklanır (PNG kodlama yavaş: işler bitince, sırayla)
+    it.cw = it.cut.width; it.ch = it.cut.height;
+    if (!test) { kesikDokun(it); if (acikS.length > ACIK - 2) await persistCut(it); }   // çok fotoğrafta PNG kopyası hemen alınır ki bellek boşalabilsin
+    if (!test && !it.cutBlob) persistLater(it);   // arka planı silinmiş hali saklanır (PNG kodlama yavaş: işler bitince, sırayla)
   }
 
+  // işlenmiş hali atılır, sonraki işlemde baştan yapılır
+  function sifirla(it) { if (it.cut && it.cut.close) it.cut.close(); it.cut = null; it.cutBlob = null; it.info = null; it.face = null; it.lum = 0; it.fk = null; it.headCx = null; it.yuzYok = false; it.bgq = null; }
   async function yuzBul(it) {
     if (it.yuzYok) return;
     try { it.face = await withTimeout(findFace(await prepare(it.file)), 15000); } catch (e) { console.warn("yüz", e); it.face = null; }
@@ -1487,31 +1546,41 @@
   }
 
   // ---------- toplu işlem ----------
-  $("#start").onclick = async () => {
-    if (busy || !items.length) return;
-    busy = true; token++;
+  let durdur = false;
+  $("#stop").onclick = () => { durdur = true; $("#stop").disabled = true; $("#stop").textContent = "Bu fotoğraf bitince duracak..."; };
+  $("#start").onclick = () => isle(items);
+  $("#retry").onclick = () => isle(items.filter(i => i.hata));
+  async function isle(liste) {
+    if (busy || !liste.length) return;
+    liste = liste.slice(); durdur = false;
+    busy = true; token++; $("#stop").hidden = false; $("#stop").disabled = false; $("#stop").textContent = "⏹ Durdur"; $("#start").hidden = true; $("#retry").hidden = true;
+    const t0 = performance.now(); let islenen = 0;
     $("#start").disabled = true; $("#zip").disabled = true; $("#share").disabled = true;
-    try { await ensureModels(); } catch (e) { msg("Model yüklenemedi: " + e.message + " (internet bağlantısını kontrol et veya \"Eski motor\" seç)"); busy = false; $("#start").disabled = false; return; }
+    try { await ensureModels(); } catch (e) { msg("Model yüklenemedi: " + e.message + " (internet bağlantısını kontrol et ya da Gelişmiş ayarlardan başka model seç)"); busy = false; $("#stop").hidden = true; $("#start").hidden = false; camAfter(); return; }
     let done = 0;
-    for (const it of items) {
+    for (const it of liste) {
+      if (durdur) break;
+      if (!items.includes(it)) { done++; continue; }
       if (it.inQ) { done++; continue; }   // hızlı çekim kuyruğu zaten işliyor
-      if (!it.cut) {
-        setSt(it, "işleniyor..."); msg((done + 1) + " / " + items.length + " işleniyor (" + ($("#model").value === "rmbg" ? rmDev : (cpuOnly ? "CPU" : "GPU")) + ")...");
-        try { await processItem(it); } catch (e) { console.error(e); setSt(it, "hata", "er"); done++; prog(done / items.length); continue; }
+      if (!kesikVar(it)) {
+        setSt(it, "işleniyor..."); msg((done + 1) + " / " + liste.length + " işleniyor (" + ($("#model").value === "rmbg" ? rmDev : (cpuOnly ? "CPU" : "GPU")) + ")...");
+        try { await processItem(it); it.hata = false; islenen++; } catch (e) { console.error(e); it.hata = true; setSt(it, "hata", "er"); done++; prog(done / liste.length); continue; }
       }
       if (!it.face && landmarker && it.file) await yuzBul(it);   // önceki işlemde yüz modeli yoktu
       await renderItem(it);
       if (!it.face && !landmarker) it.el.querySelector(".st").textContent += " · yüz modeli yok";
-      done++; prog(done / items.length); msg(done + " / " + items.length + " tamamlandı");
+      done++; prog(done / liste.length); { const kal = islenen ? Math.round((performance.now() - t0) / 1000 / islenen * liste.slice(done).filter(i => !kesikVar(i)).length) : 0;
+        msg(done + " / " + liste.length + " tamamlandı" + (kal > 5 ? " · yaklaşık " + (kal > 90 ? Math.round(kal / 60) + " dk" : kal + " sn") + " kaldı" : "")); }
     }
     updateGains();   // grup ortancası artık tam: parlaklık ve netlik kararı değişenleri yenile
     for (const it of items) if (it.blob && (Math.abs((it.gain || 1) - (it.rGain || 1)) > 0.01 || warnsOf(it).join() !== it.rWarn)) await renderItem(it);
     await tazele();   // işlem sırasında renk / kadraj ayarı değiştiyse hepsi aynı olsun
-    busy = false; $("#start").disabled = false;
+    busy = false; $("#stop").hidden = true; $("#start").hidden = false; $("#start").disabled = false;
+    const kalan = items.filter(i => !i.blob).length;
     const ok = items.filter(i => i.blob).length;
-    msg(ok + " fotoğraf hazır. Ayar değişince yenilenir. Kadrajı elle düzeltmek için fotoğrafa dokun." + (faceErr ? " (" + faceErr + ")" : ""));
-    $("#zip").disabled = !ok; $("#share").disabled = !ok;
-  };
+    msg((durdur ? "Durduruldu. " : "") + ok + " fotoğraf hazır." + (kalan ? " " + kalan + " tanesi işlenmedi." : "") + " Kadrajı elle düzeltmek için fotoğrafa dokun." + (faceErr ? " (" + faceErr + ")" : ""));
+    camAfter();
+  }
 
   // ---------- elle kadraj düzeltme: dokun, sürükle, iki parmakla yakınlaştır ----------
   const ed = { it: null, man: null, ptr: new Map(), prev: null, raf: 0 }, edc = $("#edc");
@@ -1526,8 +1595,9 @@
     const dg = (ed.man.r || 0) * 180 / Math.PI; $("#edr").value = Math.round(dg * 10); $("#edrv").textContent = dg.toFixed(1);
   }
   const edSched = () => { if (!ed.raf) ed.raf = requestAnimationFrame(edDraw); };
-  function openEditor(it) {
-    if (busy || !it.blob || !it.cut) return;
+  async function openEditor(it) {
+    if (busy || !it.blob || !kesikVar(it)) return;
+    await kesikAc(it); if (!it.cut) return;
     ed.it = it; ed.man = it.man ? { r: 0, ...it.man } : { dx: 0, dy: 0, z: 1, r: 0 }; ed.ptr.clear(); ed.prev = null;
     $("#edname").textContent = it.name; $("#edcam").hidden = cam.on;
     $("#ed").hidden = false; document.body.style.overflow = "hidden";
@@ -1934,7 +2004,7 @@
     if (!it.raw) it.raw = it.file;            // dokunulmamış ilk hal korunur
     it.file = file;
     if (it.file === it.raw) it.raw = null;    // ilk haline dönüldü
-    it.cut = null; it.info = null; it.face = null; it.lum = 0; it.man = null; it.cutBlob = null;
+    sifirla(it); it.man = null;
     persist(it); orgClose();
     it.inQ = true; setSt(it, "sırada"); camQ.push(it); qPump();
     msg("“" + it.name + "” orijinali değişti, yeniden işleniyor...");
@@ -2011,8 +2081,9 @@
     else if (camOpt.fast && camQ.length) camInfo("⚡ Hızlı çekim · işlenmeyi bekleyen " + camQ.length + ". Yüzü ovale getir.");
     else camInfo(items.length >= 40 ? "40 fotoğraf sınırına ulaşıldı. Bitir'e bas." : (camOpt.auto ? "Yüzü yeşil ovale getir. Uygun olunca kendiliğinden çekilir." : "Yüzü yeşil ovale getir. Uygun olunca çerçeve yeşil olur.") + " Telefonu yan tutarak da çekebilirsin.");
   }
-  function camReview() {
+  async function camReview() {
     const it = cam.it; if (!it) return camLive();
+    await kesikAc(it);
     $("#camLive").hidden = true; $("#camRev").hidden = false; $("#camLiveBtns").hidden = true; $("#camRevBtns").hidden = false;
     const x = camC.getContext("2d"); x.clearRect(0, 0, camC.width, camC.height); x.drawImage(render(it, camC.width, camC.height, undefined, true), 0, 0);
     const w = warnsOf(it), kb = it.blob ? Math.round(it.blob.size / 1024) + " KB" : "";
@@ -2035,7 +2106,23 @@
     if (a.id) DB.del(a.id).catch(() => {}); persist(b); persistOrder();
     updateGains(); updateWarnBox();
   }
+  // ---------- süzgeç: tümü / uyarılı / hatalı / numarasız ----------
+  let flt = "hepsi";
+  const FLT = [["hepsi", "Tümü", () => true], ["uyari", "⚠ Uyarılı", i => i.blob && !i.orj && warnsOf(i).length > 0], ["hata", "✕ Hatalı", i => !!(i.hata || i.qFail) && !i.blob], ["nosuz", "Numarasız", i => !i.stu]];
+  function suz() {
+    const box = $("#flt"); if (!FLT.some(([k, , f]) => k === flt && (k === "hepsi" || items.some(f)))) flt = "hepsi";
+    box.hidden = items.length < 2; box.textContent = "";
+    FLT.forEach(([k, ad, f]) => {
+      const n = items.filter(f).length; if (k !== "hepsi" && !n) return;
+      const b = document.createElement("button"); b.type = "button"; b.textContent = ad + " " + n; b.setAttribute("aria-pressed", k === flt); b.onclick = () => { flt = k; suz(); }; box.appendChild(b);
+    });
+    const f = FLT.find(x => x[0] === flt)[2]; items.forEach(i => { if (i.el) i.el.hidden = !f(i); });
+    const h = items.filter(i => i.hata).length, r = $("#retry"); r.hidden = busy || !h; r.textContent = "↻ Hatalı " + h + " fotoğrafı yeniden dene";
+    $("#ataBtn").hidden = !items.length;
+  }
+  let suzT = 0; const suzSonra = () => { clearTimeout(suzT); suzT = setTimeout(suz, 120); };
   function camAfter() {
+    suzSonra();
     const ok = items.filter(i => i.blob).length;
     $("#zip").disabled = !ok; $("#share").disabled = !ok; $("#start").disabled = !items.length;
     $("#count").textContent = items.length + " fotoğraf";
@@ -2291,7 +2378,7 @@
         catch (e) { console.error(e); it.qFail = true; setSt(it, "hata — Başlat'a bas", "er"); }
       }
       it.inQ = false; camQ.shift(); camAfter();
-      if (!cam.on) { const bad = items.filter(i => i.qFail && !i.cut).length;
+      if (!cam.on) { const bad = items.filter(i => i.qFail && !kesikVar(i)).length;
         msg(camQ.length ? "Arkada işleniyor: " + camQ.length + " fotoğraf kaldı..." : bad ? bad + " fotoğraf işlenemedi (internet / model). Başlat'a basarak tekrar dene." : "Tüm çekimler işlendi. Kontrol için fotoğraflara dokun."); }
     }
     qRun = false; updateGains();
@@ -2534,6 +2621,57 @@
   $("#stuNext").onclick = () => stuMove(1);
   // listeden doğrudan öğrenci seç (✓ çekilmiş; çekilmiş birini seçip çekersen eski fotoğrafı değişir)
   $("#stuSel").onchange = e => { const v = +e.target.value; if (v >= 0 && !cam.it && !cam.proc) { cam.si = v; } stuBar(); };
+
+  // ---------- toplu numara atama: fotoğrafa bak, listedeki isme dokun, sıradaki numarasız fotoğrafa geç ----------
+  const ata = { L: [], i: 0, url: "" };
+  const ataSinif = it => !it.cls || it.cls === curCls();
+  $("#ataBtn").onclick = () => {
+    if (busy) { msg("İşlem sürüyor, bitince numara ata."); return; }
+    if (!lstGet(curCls()).length) { msg("Önce " + (curCls() || "bu sınıf") + " için sınıf listesini ekle (📋 Sınıf listesi)."); $("#lstBtn").click(); return; }
+    ata.L = items.filter(ataSinif);
+    if (!ata.L.length) { msg("Listedeki fotoğraflar başka sınıfa ait. Sınıf / şube kutusunu kontrol et."); return; }
+    const ilk = ata.L.findIndex(i => !i.stu); ata.i = ilk < 0 ? 0 : ilk;
+    $("#ata").hidden = false; document.body.style.overflow = "hidden"; $("#ataAra").value = ""; ataCiz();
+  };
+  function ataCiz() {
+    const it = ata.L[ata.i], C = curCls(), S = lstGet(C), al = new Map(ata.L.filter(i => i.stu).map(i => [i.stu, i]));
+    if (ata.url) URL.revokeObjectURL(ata.url); ata.url = URL.createObjectURL(it.blob || it.file); $("#ataF").src = ata.url;
+    const st = S.find(x => x.no === it.stu);
+    $("#ataT").textContent = (ata.i + 1) + " / " + ata.L.length + (it.stu ? " · " + it.stu + (st ? " " + st.name : "") : " · numarasız") ;
+    $("#ataG").disabled = ata.i === 0; $("#ataS").disabled = ata.i === ata.L.length - 1; $("#ataSil").disabled = !it.stu;
+    const q = $("#ataAra").value.trim().toLocaleUpperCase("tr"), box = $("#ataL"); box.textContent = "";
+    // önce fotoğrafı olmayanlar, sonra atanmışlar (soluk)
+    S.filter(x => !q || x.name.includes(q) || x.no.startsWith(q)).sort((a, b) => (al.has(a.no) ? 1 : 0) - (al.has(b.no) ? 1 : 0)).forEach(x => {
+      const b = document.createElement("button"), n = document.createElement("b"), o = al.get(x.no); b.type = "button"; n.textContent = x.no; b.append(n, " " + x.name + (o ? (o === it ? " · bu fotoğraf" : " ✓ atandı") : ""));
+      b.className = o === it ? "on" : o ? "dolu" : "";
+      b.onclick = async () => {
+        if (o && o !== it) { if (!(await sor(x.no + " " + x.name + " başka bir fotoğrafa atanmış. Numara bu fotoğrafa taşınsın mı?", [["Taşı", 1, true], ["Vazgeç", null]]))) return; noAta(o, ""); }
+        ataYaz(it, x.no);
+        const k = ata.L.findIndex((z, j) => j > ata.i && !z.stu), k2 = k < 0 ? ata.L.findIndex(z => !z.stu) : k;
+        $("#ataAra").value = "";
+        if (k2 >= 0) ata.i = k2; else msg("Bütün fotoğraflara numara atandı.");
+        ataCiz(); box.scrollTop = 0;
+      };
+      box.appendChild(b);
+    });
+    if (!box.children.length) box.textContent = "Eşleşen öğrenci yok.";
+  }
+  function ataYaz(it, no) { if (!it.cls) it.cls = curCls(); noAta(it, no); }
+  $("#ataAra").oninput = ataCiz;
+  $("#ataG").onclick = () => { ata.i = Math.max(0, ata.i - 1); ataCiz(); };
+  $("#ataS").onclick = () => { ata.i = Math.min(ata.L.length - 1, ata.i + 1); ataCiz(); };
+  $("#ataSil").onclick = () => { noAta(ata.L[ata.i], ""); ataCiz(); };
+  $("#ataX").onclick = () => { $("#ata").hidden = true; document.body.style.overflow = ""; if (ata.url) URL.revokeObjectURL(ata.url); ata.url = ""; camAfter(); };
+  $("#ataSira").onclick = async () => {
+    const S = lstGet(curCls()), F = ata.L.slice(ata.i).filter(i => !i.stu);
+    // başlangıç: listede, önceki atanmış son fotoğrafın öğrencisinden sonrası
+    let bas = 0; for (let k = ata.i - 1; k >= 0; k--) { const j = S.findIndex(x => x.no === ata.L[k].stu); if (j >= 0) { bas = j + 1; break; } }
+    const bos = S.slice(bas).filter(x => !ata.L.some(i => i.stu === x.no)), n = Math.min(F.length, bos.length);
+    if (!n) { await sor("Doldurulacak fotoğraf ya da öğrenci kalmadı.", [["Tamam", null, true]]); return; }
+    if (!(await sor(n + " fotoğraf liste sırasıyla numaralanacak:\n" + bos[0].no + " " + bos[0].name + " → " + bos[n - 1].no + " " + bos[n - 1].name + "\n\nFotoğraflar liste sırasıyla çekildiyse kullan. Gelmeyen öğrenci varsa sonrakiler kayar; ◀ ▶ ile yüzleri kontrol et.", [["Doldur", 1, true], ["Vazgeç", null]]))) return;
+    for (let k = 0; k < n; k++) ataYaz(F[k], bos[k].no);
+    ataCiz();
+  };
 
   // satır ayrıştırma: baştaki sayılar (sıra no, okul no), ardından ad soyad; cinsiyet vb. atılır
   const LETTER = /^[A-Za-zÇĞİÖŞÜÂÎÛçğıöşüâîû'’.\-]+$/;
@@ -2931,7 +3069,7 @@
     items.forEach(it => it.url && URL.revokeObjectURL(it.url));
     items = []; $("#grid").innerHTML = ""; cam.seq = 0; $("#file").value = "";
     try { await DB.clear(); } catch (e) {}
-    updateWarnBox(); camAfter(); $("#count").textContent = ""; msg("Liste temizlendi.");
+    updateWarnBox(); camAfter(); suz(); $("#count").textContent = ""; $("#bar").style.display = "none"; msg("Liste temizlendi.");
   };
 
   // ---------- internetsiz kullanım: modeller bir kez indirilir, servis çalışanı saklar ----------
@@ -2963,11 +3101,11 @@
     msg("Önceki çalışmadan " + items.length + " fotoğraf geri yükleniyor...");
     for (const it of items) {
       if (!it.cutBlob) continue;
-      try { it.cut = await createImageBitmap(it.cutBlob); it.info = analyze(it.cut); it.lum = it.face ? faceLum(it) : 0; }
+      try { await kesikAc(it); it.cw = it.cut.width; it.ch = it.cut.height; it.info = analyze(it.cut); it.lum = it.face ? faceLum(it) : 0; }
       catch (e) { console.warn("geri yükleme", e); it.cut = null; }
     }
     updateGains();
-    for (const it of items) if (it.cut || it.orj) await renderItem(it);
+    for (const it of items) if (kesikVar(it) || it.orj) await renderItem(it);
     cam.seq = items.reduce((m, it) => { const k = /^cekim_(\d+)\.jpg$/.exec(it.file && it.file.name || ""); return k ? Math.max(m, +k[1]) : m; }, 0);
     busy = false; camAfter();
     const ok = items.filter(i => i.blob).length, wait = items.length - ok;
