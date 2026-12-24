@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Vesikalık – e-Okul fotoğraf yükleyici
 // @namespace    https://karadenizmehmet-debug.github.io/Bgremover/
-// @version      0.3.17
-// @description  Vesikalık uygulamasında hazırlanan öğrenci fotoğraflarını e-Okul'da açık öğrencinin fotoğraf kutusuna okul numarasına göre yerleştirir. Kaydet / Yükle düğmesine öğretmen basar.
+// @version      0.4.0
+// @description  Vesikalık uygulamasında hazırlanan öğrenci fotoğraflarını e-Okul'da açık öğrencinin fotoğraf kutusuna okul numarasına göre yerleştirir. Kaydet’e öğretmen basar ya da “Tam otomatik” açılır.
 // @author       Mehmet Karadeniz, 2026-2027
 // @match        https://e-okul.meb.gov.tr/*
 // @match        https://*.e-okul.meb.gov.tr/*
@@ -35,7 +35,7 @@
       if (m.vfU === 'sor') durumYolla();
       if (m.vfU === 'gonder' && Array.isArray(m.fotolar)) {
         GM_setValue('fotolar', JSON.stringify({ zaman: Date.now(), fotolar: m.fotolar }));
-        GM_setValue('yuklenen', '[]');   // yeni gönderim: yüklenenler listesi sıfırlanır
+        GM_setValue('yuklenen', '[]'); GM_setValue('bekleyen', 'null'); GM_setValue('bitti', 0);   // yeni gönderim: yüklenenler listesi sıfırlanır
         yolla({ tur: 'gonderildi', adet: m.fotolar.length });
       }
     });
@@ -46,16 +46,46 @@
     try { const v = JSON.parse(GM_getValue('fotolar', 'null')); return v && Array.isArray(v.fotolar) ? v : null; } catch (e) { return null; }
   }
   const yuklenenler = () => { try { return new Set(JSON.parse(GM_getValue('yuklenen', '[]'))); } catch (e) { return new Set(); } };
-  const yuklendi = no => { const s = yuklenenler(); s.add(String(no)); GM_setValue('yuklenen', JSON.stringify([...s])); };
+  const fotolariSil = () => { GM_setValue('fotolar', JSON.stringify({ zaman: Date.now(), fotolar: [] })); GM_setValue('sonKart', 'null'); };
+  const yuklendi = no => {
+    const s = yuklenenler(); s.add(String(no)); GM_setValue('yuklenen', JSON.stringify([...s]));
+    // hepsi yüklendi: öğrenci fotoğrafları tarayıcıda kalmasın
+    const v = kayitli(); if (v && v.fotolar.length && v.fotolar.every(f => s.has(String(f.no)))) { fotolariSil(); GM_setValue('bitti', v.fotolar.length); }
+  };
+  // Kaydet'e basılan öğrenci önce "bekleyen" olur; e-Okul hatasız geri dönünce "yüklendi" sayılır (oturum düşerse atlanmasın)
+  const bekleyen = () => { try { return JSON.parse(GM_getValue('bekleyen', 'null')); } catch (e) { return null; } };
+  const bekleyenYaz = no => GM_setValue('bekleyen', JSON.stringify({ no: String(no), zaman: Date.now(), once: sayfaHatasi() }));   // once: Kaydet'ten önce de duran yazı hata sayılmaz
+  { const v = kayitli(); if (v && v.fotolar.length && Date.now() - v.zaman > 7 * 864e5) fotolariSil(); }   // 7 günden eski fotoğraflar silinir
 
   if (/^https:\/\/karadenizmehmet-debug\.github\.io\/bgremover\//i.test(location.href)) { uygulamaKoprusu(); return; }
 
   // ---------- e-Okul sayfası ----------
+  // giriş sayfasına düşüldüyse (oturum bitti) bekleyen kayıt olmamıştır
+  if (bekleyen() && document.querySelector('input[type=password]')) GM_setValue('bekleyen', JSON.stringify({ ...bekleyen(), hata: 'oturum kapandı' }));
   // Sayfa ve aynı kökenli iç çerçeveler
   function belgeler(d = document, out = []) {
     out.push(d);
     for (const f of d.querySelectorAll('iframe,frame')) { try { if (f.contentDocument) belgeler(f.contentDocument, out); } catch (e) { /* farklı köken */ } }
     return out;
+  }
+  // sayfada görünen kısa hata yazısı ("... kaydedilemedi", "Hata oluştu")
+  const HATA_RE = /kaydedilemedi|kayıt yapılamadı|yüklenemedi|hata oluştu|beklenmeyen hata|oturum(unuz)?\s+(süresi|sona|kapan)|geçersiz (dosya|resim|format)/i;
+  function sayfaHatasi() {
+    for (const d of belgeler()) for (const el of d.querySelectorAll('span,div,td,p,li,b,font,label')) {
+      if (el.children.length > 2 || el.closest('#vf-panel') || !gorunur(el)) continue;
+      const t = (el.textContent || '').trim(); if (t.length < 200 && HATA_RE.test(t)) return t.replace(/\s+/g, ' ').slice(0, 120);
+    }
+    return '';
+  }
+  // bekleyen kaydı sonuçlandırır: '' sorun yok, dolu yazı = kayıt olmadı
+  function kaydiDogrula() {
+    const b = bekleyen(); if (!b) return '';
+    GM_setValue('bekleyen', 'null');
+    const sh = sayfaHatasi();
+    const h = b.hata || (sh !== b.once ? sh : '') || (Date.now() - b.zaman > 90000 ? 'e-Okul kaydın ardından geri dönmedi' : '');
+    if (!h) { yuklendi(b.no); return ''; }
+    GM_setValue('yerlesen', 'null'); GM_setValue('otoSon', '');
+    return b.no + ' kaydedilmedi: ' + h + '. Yüklenmedi olarak bırakıldı, yeniden yüklenecek.';
   }
   const gorunur = el => !!(el.offsetParent || el.getClientRects().length);
   const dosyaKutulari = () => belgeler().flatMap(d => [...d.querySelectorAll('input[type=file]')]).filter(i => !i.disabled && !i.closest('#vf-panel'));
@@ -293,6 +323,7 @@
         <div class="vf-s">Numara bulunamazsa fotoğrafı elle seç:</div>
         <select id="vf-elle"></select>
         <div class="vf-s" id="vf-tani"></div>
+        <button class="vf-b" id="vf-sil">🗑 Fotoğrafları bu tarayıcıdan sil</button>
         <button class="vf-b" id="vf-kod">📋 Sayfa bilgisini kopyala (destek için)</button>
         <textarea id="vf-kodt" readonly style="display:none;width:100%;height:90px;font-size:11px"></textarea>
       </div>
@@ -306,7 +337,8 @@
     function ciz() {
       const v = kayitli(), y = yuklenenler();
       const h = $('#vf-hazir'); h.innerHTML = '';
-      if (!v) { h.textContent = 'Uygulamadan gönderilmiş fotoğraf yok. Vesikalık uygulamasında “🏫 e-Okul’a gönder”e basın.'; }
+      if (v && !v.fotolar.length) { const n = +GM_getValue('bitti', 0); h.textContent = n ? `✓ ${n} fotoğrafın hepsi yüklendi. Fotoğraflar bu tarayıcıdan silindi.` : 'Kayıtlı fotoğraf yok.'; }
+      else if (!v) { h.textContent = 'Uygulamadan gönderilmiş fotoğraf yok. Vesikalık uygulamasında “🏫 e-Okul’a gönder”e basın.'; }
       else {
         const acik = acikOgrenciNo(), f = acik && v.fotolar.find(x => x.no === acik.no);
         if (f) { const im = document.createElement('img'); im.src = 'data:image/jpeg;base64,' + f.b64; h.appendChild(im); }
@@ -350,11 +382,15 @@
         const fotolar = zipOku(new Uint8Array(await f.arrayBuffer()));
         if (!fotolar.length) { durum('ZIP’te okul numarasıyla başlayan fotoğraf bulunamadı (ör. “1234 AHMET YILMAZ.jpg”).'); return; }
         GM_setValue('fotolar', JSON.stringify({ zaman: Date.now(), fotolar }));
-        GM_setValue('yuklenen', '[]');
+        GM_setValue('yuklenen', '[]'); GM_setValue('bekleyen', 'null'); GM_setValue('bitti', 0);
         durum(fotolar.length + ' fotoğraf alındı.'); ciz();
       } catch (er) { durum('ZIP okunamadı: ' + (er.message || er)); }
     });
     $('#vf-ac').addEventListener('click', () => { if (p.classList.contains('acik')) p.classList.remove('acik'); else ac(); });
+    $('#vf-sil').addEventListener('click', () => {
+      if (!confirm('Uygulamadan gelen fotoğraflar bu tarayıcıdan silinsin mi? (Uygulamadaki ve ZIP’teki kopyalar kalır.)')) return;
+      fotolariSil(); GM_setValue('bitti', 0); GM_setValue('tamOto', false); $('#vf-oto').checked = false; durum('Fotoğraflar silindi.'); ciz();
+    });
     $('#vf-kapat').addEventListener('click', () => p.classList.remove('acik'));
     $('#vf-yerlestir').addEventListener('click', () => {
       const v = kayitli(); if (!v) { durum('Önce uygulamada “🏫 e-Okul’a gönder”e basın.'); return; }
@@ -406,7 +442,7 @@
       // (sayılırsa öğrenci yüklendi sanılıp sıradakine geçiliyor, ekran öğrenciden öğrenciye atlıyordu)
       if (!b || b.closest('#vf-panel') || listeSatirlari().some(r => r.tr.contains(b))) return;
       if (hedef && (kaydetDugmeleri().some(k => k === b || k.contains(b)) || /kaydet|güncelle|guncelle/i.test(dugmeYazi(b)))) {
-        yuklendi(hedef.no); GM_setValue('sonYukleme', JSON.stringify({ no: hedef.no, zaman: Date.now() }));
+        bekleyenYaz(hedef.no); setTimeout(() => { if (!ayriliyor) { const h = kaydiDogrula(); if (h) durum(h); ciz(); } }, 5000); GM_setValue('sonYukleme', JSON.stringify({ no: hedef.no, zaman: Date.now() }));
       }
     }, true));
     // Sonraki öğrenci: öğrenci seçim kutusunda fotoğrafı olan ve henüz yüklenmemiş sıradaki öğrenci seçilir
@@ -524,6 +560,8 @@
     // Tam otomatikte: numara yeniden doğrulanır, Kaydet'e basılır; sayfa yenilenince sıradaki öğrenci açılır.
     // Bir şey yolunda gitmezse (kutu / Kaydet yok, numara değişti, aynı öğrenci tekrar geldi) durur ve yazar.
     function otomatik(elle) {
+      const kh = kaydiDogrula();
+      if (kh) { if (GM_getValue('tamOto', false)) otoDurdur(kh); else { ac(); durum(kh); } return; }
       const v = kayitli(), acik = acikOgrenciNo(), son = GM_getValue('otoSon', '');
       let oto = !!GM_getValue('tamOto', false);
       // tam otomatik sayfa açılışında kendiliğinden başlamaz: son 2 dakikada çalışmıyorsa kapatılır
@@ -545,14 +583,16 @@
         // Yoksa sayfanın Kaydet işlevinin yaptığı yapılır.
         const aktif = kaydetDugmeleri()[0];
         if (aktif && !/_d\.(jpe?g|gif|png)/i.test(simgeAdres(aktif))) {
-          yuklendi(f.no); GM_setValue('otoSon', f.no); GM_setValue('otoZaman', Date.now());
+          bekleyenYaz(f.no); GM_setValue('otoSon', f.no); GM_setValue('otoZaman', Date.now());
           durum(f.no + ' kaydediliyor...'); aktif.click();
+          // sayfa yenilenmezse sonuç burada okunur; yenilenirse açılışta okunur
+          setTimeout(() => { if (ayriliyor || GM_getValue('otoSon', '') !== f.no) return; const h = kaydiDogrula(); if (h) { otoDurdur(h); return; } GM_setValue('otoSon', ''); durum(f.no + ' kaydedildi. Sıradaki açılıyor...'); sonraki(); }, 6000);
           return;
         }
         const frm = (dosyaKutulari()[0] || {}).form || belgeler().map(d => d.querySelector('form')).find(Boolean);
         const gizli = frm && frm.elements && frm.elements.namedItem('hiddenKaydet');
         if (gizli) {
-          yuklendi(f.no); GM_setValue('otoSon', f.no); GM_setValue('otoZaman', Date.now());
+          bekleyenYaz(f.no); GM_setValue('otoSon', f.no); GM_setValue('otoZaman', Date.now());
           durum(f.no + ' kaydediliyor...');
           gizli.value = 'Kaydet'; frm.submit();
           return;
@@ -561,10 +601,10 @@
         if (!k) { otoDurdur('Kaydet düğmesi bulunamadı, otomatik durdu. “Kaydet düğmesini tanıt” ile disket simgesini gösterin.'); return; }
         const onay = belgeler().flatMap(d => [...d.querySelectorAll('input[type=submit],input[type=button],button,a')])
           .find(b => gorunur(b) && !b.closest('#vf-panel') && /onayla/i.test(dugmeYazi(b)) && !/iptal|vazge|sil|delete|cancel/i.test(dugmeYazi(b)));
-        const kaydet = () => { const k2 = kaydetDugmeleri()[0] || k; yuklendi(f.no); GM_setValue('otoSon', f.no); GM_setValue('otoZaman', Date.now()); durum(f.no + ' kaydediliyor...'); k2.click();
+        const kaydet = () => { const k2 = kaydetDugmeleri()[0] || k; bekleyenYaz(f.no); GM_setValue('otoSon', f.no); GM_setValue('otoZaman', Date.now()); durum(f.no + ' kaydediliyor...'); k2.click();
           // e-Okul kaydedip sayfayı yenilemezse (aynı sayfada kalırsa) sıradaki öğrenci buradan açılır;
           // yenilerse bu sayaç ölür, açılışta "az önce kaydedilen" dalı sıradakini açar
-          setTimeout(() => { if (!ayriliyor && GM_getValue('tamOto', false) && GM_getValue('otoSon', '') === f.no) { GM_setValue('otoSon', ''); durum(f.no + ' kaydedildi. Sıradaki açılıyor...'); sonraki(); } }, 5000);
+          setTimeout(() => { if (!ayriliyor && GM_getValue('tamOto', false) && GM_getValue('otoSon', '') === f.no) { const h = kaydiDogrula(); if (h) { otoDurdur(h); return; } GM_setValue('otoSon', ''); durum(f.no + ' kaydedildi. Sıradaki açılıyor...'); sonraki(); } }, 5000);
         };
         if (onay) { onay.click(); setTimeout(kaydet, 1200); } else kaydet();
       };
