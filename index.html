@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Mehmet Karadeniz, 2026-2027">
 <meta name="copyright" content="© Mehmet Karadeniz, 2026-2027. Tüm hakları saklıdır.">
-<meta name="version" content="3.29.1">
+<meta name="version" content="3.30">
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -236,6 +236,12 @@
   .clsrow{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.85rem;color:var(--mut)}
   .clsrow input{flex:1;min-width:0;padding:9px;border-radius:10px;background:var(--bg);color:var(--txt);border:1px solid var(--line);font:inherit}
   .camopts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .camopts{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.camopts>*{flex:0 0 auto}
+  .camopts button.on::before{content:"✓ "}
+  #camLast{position:absolute;left:8px;bottom:8px;width:62px;padding:2px;border:2px solid #4ade80;border-radius:10px;background:#0f172a;color:#e2e8f0;cursor:pointer;z-index:3}
+  #camLast[hidden],#ortBox[hidden]{display:none}#camLast img{display:block;width:100%;border-radius:6px}#camLast span{font-size:.8rem}
+  #ortBox{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:12px;padding:10px 12px;font-size:.84rem;line-height:1.5}
+  #ortBox .bad{color:#fbbf24}#ortBox .ok{color:#4ade80}
   .camopts button{background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:999px;padding:6px 12px;font:inherit;font-size:.78rem;cursor:pointer}
   .camopts button.on{background:#0c4a6e;border-color:#38bdf8;color:#e0f2fe}
   .camopts input{width:84px;padding:6px 10px;border-radius:999px;background:#1e293b;color:#e2e8f0;border:1px solid #334155;font:inherit;font-size:.78rem;text-align:center}
@@ -275,7 +281,7 @@
 </head>
 <body>
 <div id="dskBar" hidden></div>
-<h1>e-Okul Fotoğraf Düzenleme Otomasyonu <small style="font-size:.7rem;font-weight:400;color:var(--mut);white-space:nowrap">v3.29.1</small><button type="button" id="temaDugme" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn"></button></h1>
+<h1>e-Okul Fotoğraf Düzenleme Otomasyonu <small style="font-size:.7rem;font-weight:400;color:var(--mut);white-space:nowrap">v3.30</small><button type="button" id="temaDugme" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn"></button></h1>
 <p class="sub">Arka planı değiştirir, yüzü ortalar, e-Okul boyutuna getirir. Her şey telefonda işlenir, fotoğraflar internete gönderilmez.</p>
 
 <section>
@@ -455,12 +461,12 @@
   <div class="cambox">
     <div class="row camtop"><select id="camSel" aria-label="Kamera"></select><span id="camCnt"></span><button class="btn sec" id="camSetBtn" type="button" aria-label="Kamera ayarları" title="Kamera ayarları">⚙</button><button class="btn sec" id="camClose" type="button">Bitir</button></div>
     <div id="camStu" hidden><button type="button" id="stuPrev" aria-label="Önceki öğrenci">◀</button><select id="stuSel" aria-label="Öğrenci seç"></select><button type="button" id="stuNext" aria-label="Sonraki öğrenci (gelmedi)">▶</button></div>
-    <div class="camview" id="camLive"><video id="camV" playsinline muted autoplay></video><div class="camguide"></div><div id="camFocus"></div></div>
+    <div class="camview" id="camLive"><video id="camV" playsinline muted autoplay></video><div class="camguide"></div><div id="camFocus"></div><button type="button" id="camLast" aria-label="Son çekimi yeniden çek" hidden><img alt=""><span>↺</span></button><div id="ortBox" aria-live="polite" hidden></div></div>
     <div id="tRep" hidden><div class="trbox"><div class="row"><b>🧪 Deneme raporu</b><button class="btn sec" id="tRepClr" type="button">Temizle</button><button class="btn sec" id="tRepX" type="button">Kapat</button></div><div id="tRepSum"></div><div id="tRepList"></div><div class="edhint">Deneme çekimleri fotoğraf listesine ve ZIP'e eklenmez, telefona kaydedilmez.</div></div></div>
     <div class="camview" id="camRev" hidden><canvas id="camC" width="399" height="513"></canvas></div>
     <div class="edhint" id="camInfo"></div>
     <div id="camLiveBtns"><div id="camSetBox" hidden></div><div id="camZoomBox" hidden>Yakınlaştır <input type="range" id="camZoom" style="flex:1"><b id="camZv"></b></div><button class="shutter" id="camShot" type="button" aria-label="Çek"></button>
-      <div class="camopts"><button type="button" id="optAuto" title="Yüz uygun olunca kendiliğinden çeker">⏱ Oto çek</button><button type="button" id="optBurst" title="3 kare çekip en iyisini seçer">🎞 Seri</button><button type="button" id="optFast" title="Önizlemesiz, doğrudan sıraya alır">⚡ Hızlı</button><button type="button" id="optTest" title="Deneme: kaydetmeden çeker, arka planı siler, her kontrolü puanlar ve rapor tutar">🧪 Deneme</button><button type="button" id="testRep" hidden>📋 Rapor</button><input id="camCls" type="text" placeholder="Sınıf" autocomplete="off" aria-label="Sınıf"></div></div>
+      <div class="camopts"><button type="button" id="optAuto" title="Yüz uygun olunca kendiliğinden çeker">⏱ Oto çek</button><button type="button" id="optBurst" title="Son 1 saniyenin karelerinden en iyisini seçer">🎞 Seri</button><button type="button" id="optSmart" title="Çekim uygunsa Tamam beklemeden sıradaki öğrenciye geçer, sorunluysa durur">⚡ Akıllı geçiş</button><button type="button" id="optSes" title="Sıradaki öğrencinin adını söyler, çekince ses çıkarır">🔊 Ses</button><button type="button" id="optKilit" title="İlk iyi çekimden sonra ışık ve renk ayarını sabitler">🔒 Işık kilidi</button><button type="button" id="ortBtn" title="Işık, yansıma ve arka planı ölçer">💡 Ortam</button><button type="button" id="optTest" title="Deneme: kaydetmeden çeker, arka planı siler, her kontrolü puanlar ve rapor tutar">🧪 Deneme</button><button type="button" id="testRep" hidden>📋 Rapor</button><input id="camCls" type="text" placeholder="Sınıf" autocomplete="off" aria-label="Sınıf"></div></div>
     <div id="camRevBtns" hidden>
       <input id="camName" type="text" placeholder="Ad / okul no (isteğe bağlı, dosya adı olur)" autocomplete="off">
       <div class="row"><button class="btn sec" id="camRetake" type="button">↺ Tekrar çek</button><button class="btn sec" id="camEdit" type="button">✎ Düzenle</button></div>
@@ -894,7 +900,7 @@
   }
   async function findFace(blob) {
     if (!landmarker) return null;
-    const bmp = await createImageBitmap(blob);
+    const bmp = blob.getContext ? blob : await createImageBitmap(blob);   // tuval de verilebilir
     try {
       // yüz aramayı küçük kopyada yap (hızlı), koordinatları büyük görüntüye çevir
       const sc = Math.min(1, 720 / Math.max(bmp.width, bmp.height));
@@ -1768,7 +1774,7 @@
 
   // ---------- uygulama içinden çekim: çek, kontrol et, gerekirse tekrar çek / düzenle, sonrakine geç ----------
   const camV = $("#camV"), camC = $("#camC");
-  function camStop() { if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; cam.track = null; camV.srcObject = null; }
+  function camStop() { halkaKapat(); yuzVar = false; kilit.on = false; kilit.hw = false; if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; cam.track = null; camV.srcObject = null; }
   function camCount() { $("#camCnt").textContent = cam.test && !cam.replace ? "🧪 " + tst.list.length + " deneme" : items.length + " / 40"; }
   function camInfo(t, cls) { const ci = $("#camInfo"); ci.className = "edhint" + (cls ? " " + cls : ""); ci.textContent = t; }
   // Kamerayı aç. Takılırsa (izin penceresi cevapsız, kamera başka sekmede / uygulamada açık, tarayıcı yüksek çözünürlüğü
@@ -1951,9 +1957,9 @@
   }
   function setFlip(v) { rotFlip = v; try { localStorage.setItem("bgr-yon-ters", v ? "1" : "0"); } catch (e) {} camGuide(); }
   // videodan kare al; rot=90: saat yönünün tersine, rot=270: saat yönünde döndürülür. maxSide verilirse küçültülür.
-  function grab(rot, maxSide) {
+  function grab(rot, maxSide, hedef) {
     const vw = camV.videoWidth, vh = camV.videoHeight, sc = maxSide ? Math.min(1, maxSide / Math.max(vw, vh)) : 1;
-    const w = Math.round(vw * sc), h = Math.round(vh * sc), c = document.createElement("canvas");
+    const w = Math.round(vw * sc), h = Math.round(vh * sc), c = hedef || document.createElement("canvas");
     if (rot) { c.width = h; c.height = w; } else { c.width = w; c.height = h; }
     const x = c.getContext("2d");
     if (rot === 90) { x.translate(0, w); x.rotate(-Math.PI / 2); }
@@ -1973,18 +1979,44 @@
 
   // ---------- canlı yüz kontrolü: yüz ovale oturunca çerçeve yeşil olur, "Uygun, çek" yazar ----------
   let liveOk = false;
+  // Son ~1 sn'nin uygun kareleri tam çözünürlükte bellekte durur (en çok 4 tuval, yeniden kullanılır): düğmeye basınca / otomatik
+  // çekimde yeni kare beklenmez, en iyisi hemen alınır.
+  const halka = { bos: [], L: [] };
+  function halkaBosalt() { halka.L.forEach(k => halka.bos.push(k.c)); halka.L = []; }
+  function halkaKapat() { halkaBosalt(); halka.bos.forEach(c => { c.width = c.height = 1; }); halka.bos = []; }
+  function halkaEn(rot) { const n = performance.now(), L = halka.L.filter(k => n - k.t < 1200 && k.rot === rot); return L.length ? L.reduce((a, b) => b.s > a.s ? b : a).c : null; }
+  // kare puanı: gözler tam açık, bakış kameraya, baş düz, ağız kapalı, yüz net
+  function kareSkor(r, c) {
+    const L = r.faceLandmarks[0], W = c.width, H = c.height, cats = (r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || [];
+    const bs = n => { const k = cats.find(b => b.categoryName === n); return k ? k.score : 0; }, iki = n => (bs(n + "Left") + bs(n + "Right")) / 2;
+    const ex = (L[33].x + L[263].x) / 2 * W, ey = (L[33].y + L[263].y) / 2 * H, ec = Math.hypot(L[152].x * W - ex, L[152].y * H - ey);
+    const dl = Math.abs(L[1].x - L[234].x), dr = Math.abs(L[454].x - L[1].x), yaw = dl + dr > 0 ? Math.abs(dl - dr) / (dl + dr) : 0;
+    const tilt = Math.abs(Math.atan2((L[263].y - L[33].y) * H, Math.abs(L[263].x - L[33].x) * W)), bl = iki("eyeBlink");
+    const bak = Math.max(Math.abs(bs("eyeLookOutLeft") - bs("eyeLookInLeft")), Math.abs(bs("eyeLookOutRight") - bs("eyeLookInRight")), iki("eyeLookUp"));
+    return 100 - (bl > 0.5 ? 1000 : 0) - bl * 60 - yaw * 80 - tilt * 60 - bs("jawOpen") * 40 - bak * 25 + 12 * Math.log2(Math.max(1, Math.min(400, sharpness(c, ex, (ey + L[152].y * H) / 2, ec * 0.9))));
+  }
+  let yuzVar = false;
   function liveCheck() {
     if (!cam.on || cam.proc || cam.it || !landmarker || !cam.track || document.hidden) return;
     const vw = camV.videoWidth, vh = camV.videoHeight; if (!vw || !vh) return;
-    let rot = camRot(), c = grab(rot, 360), r = faceIn(c);
-    if (!r && rot) { const c2 = grab(360 - rot, 360), r2 = faceIn(c2); if (r2) { setFlip(!rotFlip); rot = 360 - rot; c = c2; r = r2; } }
+    let rot = camRot(), tam = null, c;
+    if (camOpt.burst && yuzVar && !swAyar.t && !ortAcik && (cam.armed || !camOpt.auto)) {   // tam kare ile ölçülen küçük kare aynı an olsun
+      tam = halka.bos.pop() || (halka.L.length >= 4 ? halka.L.shift().c : document.createElement("canvas"));
+      grab(rot, 0, tam); const k = 360 / Math.max(tam.width, tam.height); c = document.createElement("canvas"); c.width = Math.round(tam.width * k); c.height = Math.round(tam.height * k); c.getContext("2d", { willReadFrequently: true }).drawImage(tam, 0, 0, c.width, c.height);
+    } else c = grab(rot, 360);
+    const tamAt = () => { if (tam) halka.bos.push(tam); tam = null; };
+    let r = faceIn(c);
+    if (!r && rot) { const c2 = grab(360 - rot, 360), r2 = faceIn(c2); if (r2) { tamAt(); setFlip(!rotFlip); rot = 360 - rot; c = c2; r = r2; } }
+    yuzVar = !!r; let yerinde = !!r;
+    if (ortAcik) { ortamCiz(c, r); if (r) camAuto(r, c, rot); okRun = 0; return camInfo("💡 Ortam ölçülüyor. Bitince 💡 düğmesine yeniden bas."); }
     const g = document.querySelector(".camguide"), vr = camV.getBoundingClientRect();
     const show = (ok, t) => {
       g.classList.toggle("ok", ok); g.classList.toggle("bad", !ok);
-      camInfo(t, ok ? "good" : "warn");
+      if (ok && tam) { halka.L.push({ c: tam, t: performance.now(), rot, s: kareSkor(r, c) }); tam = null; } else { tamAt(); if (!ok) halkaBosalt(); }
+      if (yerinde && camOpt.auto && !cam.armed) camInfo("✓ Çekildi. Öğrenci kalkıp sıradaki oturunca kendiliğinden çekilir.", "good"); else camInfo(t, ok ? "good" : "warn");
       if (ok && !liveOk && navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
       liveOk = ok;
-      autoShotTick(ok, !!r);
+      autoShotTick(ok, yerinde);
     };
     if (!r) return show(false, "Yüz aranıyor...");
     const env = camAuto(r, c, rot);
@@ -1997,6 +2029,7 @@
     const eR = mid(P(33), P(133)), eL = mid(P(362), P(263)), e = mid(eR, eL), chin = P(152);
     const ex = (e[0] - (W - gw) / 2) / gw, ey = (e[1] - (H - gh) / 2) / gh, ec = Math.hypot(chin[0] - e[0], chin[1] - e[1]) / gh;
     const tgtY = $("#top").value / 100, tgtEc = EYE_CHIN * $("#zoom").value / 100;
+    yerinde = ec > tgtEc * 0.6 && Math.abs(ex - 0.5) < 0.4;   // arkada bekleyen küçük yüz "öğrenci yerinde" sayılmaz
     const tilt = Math.abs(Math.atan2(Math.abs(eL[1] - eR[1]), Math.abs(eL[0] - eR[0])));
     const nose = P(1), cl = P(234), cr = P(454), dl = Math.abs(nose[0] - cl[0]), dr = Math.abs(cr[0] - nose[0]), yaw = dl + dr > 1 ? (dl - dr) / (dl + dr) : 0;
     const cats = (r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || [];
@@ -2022,12 +2055,108 @@
 
   // ---------- otomatik çekim ve seri çekim seçenekleri (bu cihazda hatırlanır) ----------
   const CO_KEY = "bgr-cekim";
-  const camOpt = (() => { try { return Object.assign({ auto: true, burst: true, fast: false }, JSON.parse(localStorage.getItem(CO_KEY) || "{}")); } catch (e) { return { auto: true, burst: true, fast: false }; } })();
-  function optUi() { $("#optAuto").classList.toggle("on", camOpt.auto); $("#optBurst").classList.toggle("on", camOpt.burst); $("#optFast").classList.toggle("on", camOpt.fast); }
+  const camOpt = (() => { try { return Object.assign({ auto: true, burst: true, smart: true, ses: true, kilit: false }, JSON.parse(localStorage.getItem(CO_KEY) || "{}")); } catch (e) { return { auto: true, burst: true, smart: true, ses: true, kilit: false }; } })();
+  function optUi() { $("#optAuto").classList.toggle("on", camOpt.auto); $("#optBurst").classList.toggle("on", camOpt.burst); [["#optSmart", "smart"], ["#optSes", "ses"], ["#optKilit", "kilit"]].forEach(([d, k]) => $(d).classList.toggle("on", camOpt[k])); [...document.querySelectorAll(".camopts button[id^=opt]")].forEach(b => b.setAttribute("aria-pressed", b.classList.contains("on"))); }
   const optSave = () => { try { localStorage.setItem(CO_KEY, JSON.stringify(camOpt)); } catch (e) {} optUi(); };
   $("#optAuto").onclick = () => { camOpt.auto = !camOpt.auto; okRun = 0; optSave(); };
   $("#optBurst").onclick = () => { camOpt.burst = !camOpt.burst; optSave(); };
-  $("#optFast").onclick = () => { camOpt.fast = !camOpt.fast; optSave(); camLive(); };
+  $("#optSmart").onclick = () => { camOpt.smart = !camOpt.smart; optSave(); if (!cam.it && !cam.proc) camLive(); };
+  $("#optSes").onclick = () => {
+    camOpt.ses = !camOpt.ses; optSave(); if (!camOpt.ses) { try { speechSynthesis.cancel(); } catch (e) {} return; }
+    sesHazirla(); bip("tamam"); siradakiSoyle(); if (!trSes()) camInfo("Bu cihazda Türkçe konuşma sesi yok: yalnız çekim sesi çıkar. (Telefonda Ayarlar → Metin okuma'dan Türkçe eklenebilir.)");
+  };
+  $("#optKilit").onclick = () => { camOpt.kilit = !camOpt.kilit; optSave(); if (!camOpt.kilit) kilitAc(); else camInfo("🔒 İlk uygun çekimden sonra ışık ve renk sabitlenecek.", "good"); };
+
+  // ---------- ses: çekim sesi ve sıradaki öğrencinin adı ----------
+  // Ad yalnız cihazdaki (localService) Türkçe sesle okunur; internetten çalışan seslere öğrenci adı gönderilmez.
+  let ac = null;
+  function sesHazirla() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } }
+  function bip(tur) {
+    if (!camOpt.ses || !ac) return;
+    const calS = (f, t, d) => { const o = ac.createOscillator(), g = ac.createGain(), z = ac.currentTime + t; o.frequency.value = f; g.gain.setValueAtTime(0.0001, z); g.gain.exponentialRampToValueAtTime(0.25, z + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, z + d); o.connect(g).connect(ac.destination); o.start(z); o.stop(z + d + 0.02); };
+    try { if (tur === "tamam") { calS(880, 0, 0.09); calS(1320, 0.1, 0.14); } else calS(300, 0, 0.3); } catch (e) {}
+  }
+  function trSes() { try { return speechSynthesis.getVoices().find(v => /^tr/i.test(v.lang) && v.localService) || null; } catch (e) { return null; } }
+  try { speechSynthesis.getVoices(); } catch (e) {}   // Chrome sesleri ilk istekte yüklemeye başlar
+  function soyle(t) {
+    if (!camOpt.ses) return; const v = trSes(); if (!v) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; speechSynthesis.speak(u); } catch (e) {}
+  }
+  const adOku = ad => ad.toLocaleLowerCase("tr").replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr"));   // büyük harfli ad harf harf okunmasın
+  function siradakiSoyle(on) {
+    if (cam.replace || cam.test || !cam.on) return;
+    const st = curStu(); if (st) soyle((on || "") + "Sıradaki: " + adOku(st.name)); else if (cam.si === -2) soyle((on || "") + "Listede herkes çekildi.");
+  }
+
+  // ---------- 💡 ortam kontrolü: sınıfa başlamadan ışık, yansıma ve arka plan ölçülür ----------
+  let ortAcik = false;
+  $("#ortBtn").onclick = () => { ortAcik = !ortAcik; $("#ortBtn").classList.toggle("on", ortAcik); $("#ortBox").hidden = !ortAcik; if (ortAcik) $("#ortBox").textContent = "Ölçülüyor..."; };
+  // c: küçük kare, r: yüz sonucu (yoksa yalnız arka plan ölçülür). [ad, uygun mu, açıklama]
+  function ortamOlc(c, r) {
+    const W = c.width, H = c.height, d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data, L = r && r.faceLandmarks[0];
+    const lumA = (x0, y0, x1, y1) => { let t = 0, n = 0; for (let y = Math.max(0, y0 | 0); y < Math.min(H, y1); y += 2) for (let x = Math.max(0, x0 | 0); x < Math.min(W, x1); x += 2) { const p = (y * W + x) * 4; t += 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]; n++; } return n ? t / n : 0; };
+    let cx = 0, yari = 0, alt = H * 0.75, yuz = null;
+    if (L) {
+      const ex = (L[33].x + L[263].x) / 2 * W, ey = (L[33].y + L[263].y) / 2 * H, ec = Math.hypot(L[152].x * W - ex, L[152].y * H - ey);
+      cx = ex; yari = ec * 1.5; alt = L[152].y * H;   // baş ve saç dışında, çene hizasının üstünde kalan yer arka plandır
+      yuz = { l: lumA(ex - 0.6 * ec, ey + 0.2 * ec, ex - 0.2 * ec, ey + 0.6 * ec), r: lumA(ex + 0.2 * ec, ey + 0.2 * ec, ex + 0.6 * ec, ey + 0.6 * ec) };
+      yuz.o = (yuz.l + yuz.r) / 2;
+    }
+    const v = []; let yanik = 0;
+    for (let y = 0; y < alt; y += 2) for (let x = 0; x < W; x += 2) {
+      if (L && Math.abs(x - cx) < yari) continue;
+      const p = (y * W + x) * 4; v.push(0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]); if (Math.min(d[p], d[p + 1], d[p + 2]) > 245) yanik++;
+    }
+    const R = [];
+    if (yuz) {
+      R.push(["Yüz ışığı", yuz.o >= 95 && yuz.o <= 195, yuz.o < 95 ? "karanlık: pencereye dön ya da ışığı aç" : yuz.o > 195 ? "çok parlak: ışıktan uzaklaş" : "yeterli"]);
+      const o = Math.max(yuz.l, yuz.r) / Math.max(1, Math.min(yuz.l, yuz.r));
+      R.push(["Işık yönü", o < 1.5, o < 1.5 ? "dengeli" : "tek yandan geliyor: yüzünü ışığa çevir"]);
+    }
+    if (v.length < 200) { R.push(["Arka plan", false, "görünmüyor: biraz uzaklaş"]); return R; }
+    const s2 = v.slice().sort((a, b) => a - b), med = s2[s2.length >> 1], ort = v.reduce((a, b) => a + b, 0) / v.length, std = Math.sqrt(v.reduce((a, b) => a + (b - ort) ** 2, 0) / v.length);
+    if (!yuz) R.push(["Işık", ort >= 70, ort >= 70 ? "yeterli" : "ortam karanlık: ışıkları aç"]);
+    const par = med < 215 && yanik / v.length > 0.012;   // açık renk duvar yansıma sayılmaz
+    R.push(["Yansıma", !par, par ? "parlama var: yana kay ya da perdeyi kapat" : "yok"]);
+    R.push(["Arka plan", std <= 35 && med >= 60, med < 60 ? "çok koyu: siyah saç ayrılmaz, açık renk zemin seç" : std > 35 ? "karışık: düz bir duvar ya da tahtanın boş yerini seç" : "düz"]);
+    if (yuz) { const fark = ort - yuz.o; R.push(["Arkadan ışık", fark < 70, fark < 70 ? "yok" : "yüz gölgede kalıyor: sırtı pencereye dönük olmasın"]); }
+    return R;
+  }
+  function ortamCiz(c, r) {
+    const R = ortamOlc(c, r), b = $("#ortBox"); b.textContent = "";
+    const iyi = R.every(x => x[1]), h = document.createElement("b"); h.className = iyi ? "ok" : "bad"; h.textContent = iyi ? "✓ Ortam uygun" + (r ? "" : " (yüzü de ölçmek için birini oturt)") : "⚠ Düzeltilecek var"; b.appendChild(h);
+    R.forEach(([ad, ok, t]) => { const e = document.createElement("div"); e.className = ok ? "" : "bad"; e.textContent = (ok ? "✓ " : "✗ ") + ad + ": " + t; b.appendChild(e); });
+  }
+
+  // ---------- 🔒 ışık kilidi: ilk iyi çekimden sonra pozlama / beyaz dengesi sabitlenir, sınıf aynı tonda çıkar ----------
+  // Telefonlar bu ayarı farklı uygular: kilitten önce ve sonra görüntü ölçülür, belirgin değiştiyse kilit geri alınır.
+  const kilit = { on: false, sure: 0, kotu: 0, dene: false };
+  const ortRenk = () => { const c = grab(0, 160), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; return [r / n, g / n, b / n]; };
+  async function kilitle() {
+    if (!camOpt.kilit || kilit.on || kilit.dene || !cam.track || !cam.auto) return;
+    kilit.dene = true;
+    try {
+      const tr = cam.track, k = cam.caps || {}, st = tr.getSettings ? tr.getSettings() : {}, a = {}, once = ortRenk();
+      if ((k.exposureMode || []).includes("manual") && k.exposureTime && st.exposureTime) { a.exposureMode = "manual"; a.exposureTime = st.exposureTime; if (k.iso && st.iso) a.iso = st.iso; }
+      if ((k.whiteBalanceMode || []).includes("manual") && k.colorTemperature && st.colorTemperature) { a.whiteBalanceMode = "manual"; a.colorTemperature = st.colorTemperature; }
+      kilit.on = true; kilit.kotu = 0;   // donanım desteklemese de uygulamanın kendi pozlama ayarı bu değerde durur
+      if (!Object.keys(a).length) return;
+      try { await tr.applyConstraints({ advanced: [a] }); } catch (e) { return; }
+      await new Promise(r => setTimeout(r, 700));
+      if (cam.track !== tr) return;
+      const son = ortRenk(), top = v => v[0] + v[1] + v[2], oran = (x, y) => Math.abs(x / Math.max(1, y) - 1);
+      kilit.hw = true;
+      if (oran(top(son), top(once)) > 0.18 || oran(son[0] / Math.max(1, son[2]), once[0] / Math.max(1, once[2])) > 0.12) { kilitDonanimAc(); }
+    } finally { kilit.dene = false; }
+  }
+  function kilitDonanimAc() {
+    if (!kilit.hw || !cam.track) return; kilit.hw = false;
+    const k = cam.caps || {}, a = {};
+    if ((k.exposureMode || []).includes("continuous")) a.exposureMode = "continuous";
+    if ((k.whiteBalanceMode || []).includes("continuous")) a.whiteBalanceMode = "continuous";
+    if (Object.keys(a).length) camApply(a);
+  }
+  function kilitAc() { kilitDonanimAc(); kilit.on = false; kilit.kotu = 0; }
   try { $("#zipOrig").checked = localStorage.getItem("bgr-zip-orijinal") === "1"; } catch (e) { $("#zipOrig").checked = false; }
   $("#zipOrig").onchange = e => { try { localStorage.setItem("bgr-zip-orijinal", e.target.checked ? "1" : "0"); } catch (er) {} };
   $("#edorig").onclick = () => { const it = ed.it; if (!it || !it.file) return; closeEditor(); openOrig(it); };
@@ -2121,7 +2250,7 @@
   window.addEventListener("resize", () => { if (!$("#org").hidden) orgDraw(); });
 
   optUi();
-  // Otomatik çekim: yüz ~1 sn (4 ölçüm) uygun kalınca çeker. Aynı öğrenciyi iki kez çekmemek için
+  // Otomatik çekim: yüz 3 ölçüm (~0,6 sn) uygun kalınca çeker. Aynı öğrenciyi iki kez çekmemek için
   // bir çekimden sonra yüz kadrajdan çıkana (en az 0,5 sn yüz yok) kadar beklenir.
   let okRun = 0, gone = 0;
   function autoShotTick(ok, face) {
@@ -2129,7 +2258,7 @@
     if (!camOpt.auto || !cam.armed || cam.proc || cam.it) { okRun = 0; return; }
     okRun = ok ? okRun + 1 : 0;
     if (okRun === 2) camInfo("✓ Uygun — kıpırdamasın, otomatik çekiliyor...", "good");
-    if (okRun >= 4) { okRun = 0; cam.armed = false; $("#camShot").click(); }
+    if (okRun >= 3) { okRun = 0; cam.armed = false; cam.oto = true; $("#camShot").click(); }
   }
 
   // Otomatik ayar: yüzün ortalama parlaklığı hedefe (≈135/255) gelene kadar pozlama telafisi adım adım değiştirilir,
@@ -2146,7 +2275,8 @@
     let sum = 0, n = 0, hot = 0;
     for (let i = 0; i < d.length; i += 8) { const v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; sum += v; n++; if (v > 248) hot++; }
     const lum = sum / n, clip = hot / n, cap = cam.caps && cam.caps.exposureCompensation;
-    if (cap && now - cam.aeT > 700) {
+    if (kilit.on) { kilit.kotu = lum < 70 || lum > 215 ? kilit.kotu + 1 : 0; if (kilit.kotu >= 6) { kilitAc(); camInfo("Işık değişti: kilit açıldı, sonraki iyi çekimde yeniden kilitlenir.", "warn"); } }
+    if (cap && !kilit.on && now - cam.aeT > 700) {
       cam.aeT = now;
       let step = 0;
       if (clip > 0.05) step = -0.3;
@@ -2184,10 +2314,10 @@
     $("#camShot").disabled = !cam.replace && !cam.test && items.length >= 40; $("#camSel").disabled = false; camCount();
     $("#camInfo").style.whiteSpace = ""; $("#camName").hidden = false; $("#camEdit").hidden = false; testUi();
     stuBar();
-    requestAnimationFrame(camGuide); liveOk = false; okRun = 0; document.querySelector(".camguide").classList.remove("ok", "bad");
+    halkaBosalt(); requestAnimationFrame(camGuide); liveOk = false; okRun = 0; document.querySelector(".camguide").classList.remove("ok", "bad");
     if (cam.replace) camInfo("“" + cam.replace.name + "” yeniden çekiliyor. Yüzü yeşil ovale getir.");
     else if (cam.test) camInfo("🧪 Deneme modu: çekimler kaydedilmez. Arka plan silinir, her kontrol puanlanır ve rapora eklenir." + (tst.list.length ? " (" + tst.list.length + " deneme)" : ""));
-    else if (camOpt.fast && camQ.length) camInfo("⚡ Hızlı çekim · işlenmeyi bekleyen " + camQ.length + ". Yüzü ovale getir.");
+    else if (camOpt.smart && camQ.length) camInfo("⚡ Akıllı geçiş · işlenmeyi bekleyen " + camQ.length + ". Yüzü ovale getir.");
     else camInfo(items.length >= 40 ? "40 fotoğraf sınırına ulaşıldı. Bitir'e bas." : (camOpt.auto ? "Yüzü yeşil ovale getir. Uygun olunca kendiliğinden çekilir." : "Yüzü yeşil ovale getir. Uygun olunca çerçeve yeşil olur.") + " Telefonu yan tutarak da çekebilirsin.");
   }
   async function camReview() {
@@ -2241,10 +2371,11 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg("Bu tarayıcı kamera erişimini desteklemiyor."); return; }
     cam.replace = replace || null; cam.armed = true; cam.si = -1; stuAdvance();
     $("#camCls").value = $("#cls").value;
+    cam.tekrar = 0; cam.oto = false; son = null; $("#camLast").hidden = true; kilit.on = false; kilit.hw = false; if (camOpt.ses) sesHazirla();
     cam.on = true; $("#cam").hidden = false; document.body.style.overflow = "hidden";
     camLive(); camInfo("Kamera açılıyor... (izin sorulursa İzin ver'e bas)");
     if (!(await camOpenTry())) return;
-    camLive();
+    camLive(); siradakiSoyle();
     loadFace().catch(() => {});                                        // canlı yüz kontrolü için önce yüz modeli
     ensureModels().catch(e => console.warn("model ön yükleme", e));    // ilk çekim beklemesin diye modeller şimdiden hazırlanır
   }
@@ -2395,7 +2526,7 @@
     return false;
   }
   function closeCam() {
-    tst.cur = null; $("#tRep").hidden = true;
+    tst.cur = null; $("#tRep").hidden = true; if (ortAcik) $("#ortBtn").click(); try { speechSynthesis.cancel(); } catch (e) {}
     camStop(); cam.on = false; cam.it = null; $("#cam").hidden = true; document.body.style.overflow = "";
     if (cam.replace && cam.replace.url && !items.includes(cam.replace)) URL.revokeObjectURL(cam.replace.url);
     cam.replace = null; camAfter();
@@ -2409,7 +2540,7 @@
 
   $("#camShot").onclick = async () => {
     if (cam.retry && !cam.track) { cam.retry = false; camInfo("Kamera açılıyor..."); if (await camOpenTry()) { camLive(); loadFace().catch(() => {}); } return; }
-    const rep = cam.replace;
+    const rep = cam.replace, oto = cam.oto; cam.oto = false;
     if (cam.proc || busy || !cam.track || (!rep && !cam.test && items.length >= 40)) return;
     if (!camV.videoWidth || !camV.videoHeight) return;
     cam.proc = true; busy = true; token++; cam.armed = false;   // aynı öğrenci otomatik olarak tekrar çekilmesin
@@ -2418,11 +2549,22 @@
     let rot = camRot();
     if (rot && landmarker && !faceIn(grab(rot, 480)) && faceIn(grab(360 - rot, 480))) { setFlip(!rotFlip); rot = 360 - rot; }   // yön ters çıktıysa düzelt
     if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
-    const c = await burstBest(rot);
+    const c = (camOpt.burst && halkaEn(rot)) || await burstBest(rot);
     // çekilen kare işlenirken ekranda dondurulmuş görünür
     $("#camLive").hidden = true; $("#camRev").hidden = false;
     { const x = camC.getContext("2d"), s = Math.max(camC.width / c.width, camC.height / c.height); x.fillStyle = "#000"; x.fillRect(0, 0, camC.width, camC.height); x.drawImage(c, (camC.width - c.width * s) / 2, (camC.height - c.height * s) / 2, c.width * s, c.height * s); }
     if (test) return testShot(c, t0);
+    // seçilen kare hemen denetlenir: uygunsa "Tamam" beklenmez; otomatik çekim sorunluysa kaydetmeden en çok 2 kez yeniden dener
+    let uygun = false, neden = [];
+    if (camOpt.smart && !rep && landmarker) {
+      let f = null; try { f = await findFace(c); } catch (e) { console.warn("denetim", e); }
+      neden = f ? warnsOf({ face: f }) : ["yüz bulunamadı"]; uygun = !neden.length;
+      if (!uygun && oto && cam.tekrar < 2) {
+        cam.tekrar++; bip("hata"); soyle("Tekrar. " + neden[0]);
+        cam.proc = false; busy = false; cam.armed = true; camLive(); camInfo("↺ Tekrar çekiliyor: " + neden.join(", "), "warn"); return;
+      }
+    }
+    cam.tekrar = 0; bip(neden.length ? "hata" : "tamam");
     camInfo("İşleniyor...");
     const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.97));
     const stu = rep ? null : curStu();   // listeden sıradaki öğrenci
@@ -2430,11 +2572,12 @@
     const it = { id: newId(), file: new File([blob], name, { type: "image/jpeg" }), name, cls: rep ? rep.cls : curCls(), stu: rep ? rep.stu : stu ? stu.no : "", cut: null, info: null, blob: null, url: null, man: null, cam: true };
     makeCell(it); setSt(it, "işleniyor...");
     if (rep) camSwap(rep, it); else { items.push(it); persist(it); persistOrder(); }
-    if (camOpt.fast && !rep) {
-      // hızlı çekim: incelemeden kuyruğa al, hemen sıradaki öğrenciye geç; işleme arkada sürer
+    if (uygun) {
+      sonCekim(it, c); kilitle();
+      // akıllı geçiş: denetimden geçti, kuyruğa al, hemen sıradaki öğrenciye geç; işleme arkada sürer
       it.inQ = true; setSt(it, "sırada"); camQ.push(it); qPump();
       cam.it = it; stuDedupe(); cam.it = null;
-      cam.proc = false; busy = false; stuAdvance(); camAfter(); camLive();
+      cam.proc = false; busy = false; stuAdvance(); camAfter(); camLive(); siradakiSoyle();
       camInfo("✓ Kaydedildi: " + it.name + (camQ.length ? " · işlenmeyi bekleyen " + camQ.length : ""), "good");
       return;
     }
@@ -2449,9 +2592,24 @@
     $("#camNext").textContent = rep ? "✓ Tamam, listeye dön" : "✓ Tamam, sonraki çekim";
     $("#camEdit").textContent = "✎ Orijinali düzenle";
     const w = pf ? warnsOf({ face: pf }) : ["yüz bulunamadı"];
+    if (w.length) soyle("Kontrol et. " + w[0]);
     if (w.length) camInfo("⚠ " + w.join(", ") + " — tekrar çekmen önerilir. (Önizleme: arka plan Tamam'dan sonra arkada silinir.)", "warn");
     else camInfo("✓ Sorun görünmüyor. Önizleme: arka plan Tamam'dan sonra arkada silinir.", "good");
     camCount();
+  };
+  // son çekimin küçük resmi: dokununca o öğrenci yeniden çekilir
+  let son = null;
+  function sonCekim(it, c) {
+    const k = document.createElement("canvas"), h = Math.min(c.height, c.width * 171 / 133), w = h * 133 / 171; k.width = 133; k.height = 171;
+    k.getContext("2d").drawImage(c, (c.width - w) / 2, (c.height - h) / 2, w, h, 0, 0, 133, 171);
+    son = it; $("#camLast img").src = k.toDataURL("image/jpeg", 0.7); $("#camLast").hidden = false; $("#camLast").title = it.name;
+  }
+  $("#camLast").onclick = async () => {
+    const it = son; if (!it || !items.includes(it) || cam.proc || cam.it) { $("#camLast").hidden = true; return; }
+    cam.armed = false; const v = await sor(nmText(it) + " silinip yeniden çekilsin mi?", [["↺ Yeniden çek", 1, true], ["Vazgeç", null]]);
+    if (!v || !items.includes(it) || cam.proc) { return; }
+    const j = lstGet(curCls()).findIndex(x => x.no === it.stu); camRemove(it); son = null; $("#camLast").hidden = true;
+    if (j >= 0) cam.si = j; cam.armed = true; camAfter(); camLive(); siradakiSoyle();
   };
   async function quickPreview(it) {
     await loadFace().catch(() => {});
@@ -2492,7 +2650,7 @@
     }
     qRun = false; updateGains();
   }
-  // Seri çekim: ~150 ms arayla 3 kare; yüz bulunan, gözleri açık ve en net olanı seçilir
+  // Seri çekim: ~150 ms arayla 3 kare; en yüksek puanlısı seçilir (bellekte hazır kare yoksa kullanılır)
   async function burstBest(rot) {
     const first = grab(rot);
     if (!camOpt.burst || !landmarker) return first;
@@ -2502,14 +2660,7 @@
     for (const f of fr) {
       const sc = Math.min(1, 720 / Math.max(f.width, f.height)), sm = document.createElement("canvas");
       sm.width = Math.round(f.width * sc); sm.height = Math.round(f.height * sc); sm.getContext("2d").drawImage(f, 0, 0, sm.width, sm.height);
-      const r = faceIn(sm); let score = 0;
-      if (r) {
-        const L = r.faceLandmarks[0], W = sm.width, H = sm.height;
-        const ex = (L[33].x + L[263].x) / 2 * W, ey = (L[33].y + L[263].y) / 2 * H, ch = [L[152].x * W, L[152].y * H], ec = Math.hypot(ch[0] - ex, ch[1] - ey);
-        const cats = (r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || [];
-        const bl = ["eyeBlinkLeft", "eyeBlinkRight"].reduce((a, n) => { const k = cats.find(b => b.categoryName === n); return a + (k ? k.score : 0); }, 0) / 2;
-        score = 1e7 + (bl < 0.5 ? 1e6 : 0) - bl * 1e5 + sharpness(sm, ex, (ey + ch[1]) / 2, ec * 0.9);
-      }
+      const r = faceIn(sm), score = r ? 1e4 + kareSkor(r, sm) : 0;
       if (score > bs) { bs = score; best = f; }
     }
     return best;
@@ -2552,7 +2703,7 @@
     if (it && it.test) { if (tst.cur) tst.list.push(tst.cur); tst.cur = null; camLive(); camInfo("✓ Rapora eklendi (" + tst.list.length + " deneme). Sıradaki öğrenciyi ovale getir.", "good"); return; }
     camQueue(it);
     if (cam.replace) closeCam();
-    else { stuDedupe(); stuAdvance(); camLive(); if (camQ.length) camInfo("✓ Kaydedildi: " + (it ? it.name : "") + " · arkada işlenen " + camQ.length + ". Yüzü ovale getir.", "good"); }
+    else { stuDedupe(); stuAdvance(); camLive(); siradakiSoyle(); if (camQ.length) camInfo("✓ Kaydedildi: " + (it ? it.name : "") + " · arkada işlenen " + camQ.length + ". Yüzü ovale getir.", "good"); }
   };
   // sınıf: ana ekran ve kamera aynı değeri kullanır, bu cihazda hatırlanır
   function curCls() { return $("#cls").value.trim().replace(/[\\/:*?"<>|]+/g, "_"); }
@@ -2725,11 +2876,11 @@
     sel.value = String(cam.si);
   }
   // ◀ ▶: listede elle gezin (gelmeyeni atla ya da çekileni tekrar çek)
-  const stuMove = d => { const L = lstGet(curCls()); if (!L.length || cam.it || cam.proc) return; cam.si = ((cam.si < 0 ? 0 : cam.si) + d + L.length) % L.length; stuBar(); };
+  const stuMove = d => { const L = lstGet(curCls()); if (!L.length || cam.it || cam.proc) return; cam.si = ((cam.si < 0 ? 0 : cam.si) + d + L.length) % L.length; stuBar(); siradakiSoyle(); };
   $("#stuPrev").onclick = () => stuMove(-1);
   $("#stuNext").onclick = () => stuMove(1);
   // listeden doğrudan öğrenci seç (✓ çekilmiş; çekilmiş birini seçip çekersen eski fotoğrafı değişir)
-  $("#stuSel").onchange = e => { const v = +e.target.value; if (v >= 0 && !cam.it && !cam.proc) { cam.si = v; } stuBar(); };
+  $("#stuSel").onchange = e => { const v = +e.target.value; if (v >= 0 && !cam.it && !cam.proc) { cam.si = v; } stuBar(); siradakiSoyle(); };
 
   // ---------- toplu numara atama: fotoğrafa bak, listedeki isme dokun, sıradaki numarasız fotoğrafa geç ----------
   const ata = { L: [], i: 0, url: "" };
