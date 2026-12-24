@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Mehmet Karadeniz, 2026-2027">
 <meta name="copyright" content="© Mehmet Karadeniz, 2026-2027. Tüm hakları saklıdır.">
-<meta name="version" content="3.31">
+<meta name="version" content="3.32">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -348,6 +348,12 @@
   .lr input{background:none;border:0;color:var(--txt);font-size:.95rem;padding:9px 6px}.lr .ln{color:var(--lnk)}.lr button{border:0;background:none;color:var(--err);width:40px;height:40px;flex-basis:40px}.lr.chk{margin:0}.lr.chk .ln{background:rgba(255,149,0,.24);border-radius:8px}.lr.done span{color:var(--ok)}
   .edhint,#orgHint{color:var(--mut)}#ataF{border-radius:16px}
   #ataAra{background:var(--c2);border:0;border-radius:12px;padding:12px}#ataL{gap:0;background:var(--card);border-radius:14px}#ataL button{border:0;border-radius:0;background:none;padding:14px}#ataL button+button{border-top:1px solid var(--line)}#ataL button.on{border:0;box-shadow:inset 0 0 0 2px var(--ok);border-radius:14px}
+  .sayfa{position:fixed;inset:0;z-index:44;background:var(--bg);color:var(--txt);display:flex;justify-content:center;padding:0 16px calc(16px + env(safe-area-inset-bottom))}.sayfa[hidden]{display:none}.sayfa>*{animation:ac .28s cubic-bezier(.2,.8,.2,1)}
+  #konL,#eksL{flex:1;min-height:0;overflow:auto;margin:10px -16px 0;padding:0 16px 20px}#konL h2,#eksL h2{font-size:1.1rem;margin:14px 2px 8px}
+  .kong{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .konk{border:0;border-radius:16px;background:var(--card);color:var(--txt);padding:8px 8px 11px;text-align:center;cursor:pointer;font-size:.92rem}.konk img{display:block;width:100%;aspect-ratio:133/171;object-fit:cover;border-radius:10px;margin-bottom:7px}
+  .konk b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}.konk small{display:block;color:var(--warn);font-size:.76rem;margin-top:3px}.konk.kotu{box-shadow:inset 0 0 0 2px var(--err)}.konk.kotu b{color:var(--err)}.konk.sec{box-shadow:inset 0 0 0 3px var(--acc)}
+  #eksL .grp{margin-bottom:8px}#eksL .grp .cell b{min-width:3.2em;font-weight:600}#eksL .btn{margin-bottom:6px}
   /* eylem sayfası */
   #sor{align-items:flex-end;background:rgba(0,0,0,.45);padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
   .sorbox{max-width:480px;padding:0;border:0;background:none;animation:ac .25s cubic-bezier(.2,.8,.2,1)}
@@ -372,9 +378,9 @@
 </head>
 <body>
 <div id="dskBar" hidden></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13" r="3.6"/></symbol><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.4" cy="9.6" r="1.6"/><path d="m3.6 17.4 4.9-4.6 3.4 3 3.6-3.9 5 4.9"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01" stroke-width="2.6"/></symbol><symbol id="i-kisi" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-4 3.4-6 7.2-6s6.600 2 7.200 6"/></symbol><symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7.500h9M17 7.500h3M4 16.500h3M11 16.500h9"/><circle cx="15" cy="7.500" r="2"/><circle cx="9" cy="16.500" r="2"/></symbol><symbol id="i-zip" viewBox="0 0 24 24"><path d="M12 3.500v11M7.800 10.500l4.200 4.200 4.200-4.200"/><path d="M4 15v3.500A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500V15"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-3.800L16 7"/><path d="M8 10.500H6.500A1.500 1.500 0 0 0 5 12v7a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-7a1.500 1.500 0 0 0-1.500-1.500H16"/></symbol><symbol id="i-okul" viewBox="0 0 24 24"><path d="m3 9.500 9-4.500 9 4.500-9 4.500-9-4.500Z"/><path d="M7 11.800V16c1.400 1.300 3 1.900 5 1.900s3.600-.6 5-1.900v-4.200M21 9.500V15"/></symbol><symbol id="i-cop" viewBox="0 0 24 24"><path d="M4.500 6.500h15M9.500 6.500V4.800A.8.8 0 0 1 10.300 4h3.400a.8.8 0 0 1 .8.8v1.700M6.500 6.500l.8 12a1.500 1.500 0 0 0 1.500 1.500h6.400a1.500 1.500 0 0 0 1.500-1.500l.8-12"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M7 18.500a4.500 4.500 0 0 1-.6-8.960 6 6 0 0 1 11.500 1.260A3.900 3.900 0 0 1 17.500 18.500"/><path d="M12 11.500v7.500M9.300 16.500 12 19.200l2.700-2.700"/></symbol><symbol id="i-no" viewBox="0 0 24 24"><path d="M9.500 4 7.500 20M16.500 4l-2 16M4.500 9h16M3.500 15h16"/></symbol><symbol id="i-orj" viewBox="0 0 24 24"><path d="M4 4.500v5h5"/><path d="M4.600 9.500A8 8 0 1 1 4 13.500"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13" r="3.6"/></symbol><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.4" cy="9.6" r="1.6"/><path d="m3.6 17.4 4.9-4.6 3.4 3 3.6-3.9 5 4.9"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01" stroke-width="2.6"/></symbol><symbol id="i-kisi" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-4 3.4-6 7.2-6s6.600 2 7.200 6"/></symbol><symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7.500h9M17 7.500h3M4 16.500h3M11 16.500h9"/><circle cx="15" cy="7.500" r="2"/><circle cx="9" cy="16.500" r="2"/></symbol><symbol id="i-zip" viewBox="0 0 24 24"><path d="M12 3.500v11M7.800 10.500l4.200 4.200 4.200-4.200"/><path d="M4 15v3.500A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500V15"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-3.800L16 7"/><path d="M8 10.500H6.500A1.500 1.500 0 0 0 5 12v7a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-7a1.500 1.500 0 0 0-1.500-1.500H16"/></symbol><symbol id="i-okul" viewBox="0 0 24 24"><path d="m3 9.500 9-4.500 9 4.500-9 4.500-9-4.500Z"/><path d="M7 11.800V16c1.400 1.300 3 1.900 5 1.900s3.600-.6 5-1.900v-4.200M21 9.500V15"/></symbol><symbol id="i-cop" viewBox="0 0 24 24"><path d="M4.500 6.500h15M9.500 6.500V4.800A.8.8 0 0 1 10.300 4h3.400a.8.8 0 0 1 .8.8v1.700M6.500 6.500l.8 12a1.500 1.500 0 0 0 1.500 1.500h6.400a1.500 1.500 0 0 0 1.500-1.500l.8-12"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M7 18.500a4.500 4.500 0 0 1-.6-8.960 6 6 0 0 1 11.500 1.260A3.900 3.900 0 0 1 17.500 18.500"/><path d="M12 11.500v7.500M9.300 16.500 12 19.200l2.700-2.700"/></symbol><symbol id="i-no" viewBox="0 0 24 24"><path d="M9.500 4 7.500 20M16.500 4l-2 16M4.500 9h16M3.500 15h16"/></symbol><symbol id="i-orj" viewBox="0 0 24 24"><path d="M4 4.500v5h5"/><path d="M4.600 9.500A8 8 0 1 1 4 13.500"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></symbol><symbol id="i-tik" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.3 2.700 2.700 5-5.600"/></symbol><symbol id="i-saat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.200V12l3.200 2"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/></symbol></svg>
 <header class="nav">
-  <h1>Vesikalık <small>v3.31</small></h1>
+  <h1>Vesikalık <small>v3.32</small></h1>
   <button type="button" id="temaDugme" class="nb" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn nb"></button>
 </header>
 <p class="sub lead">e-Okul Fotoğraf Düzenleme Otomasyonu. Fotoğraflar bu cihazda işlenir, internete gönderilmez.</p>
@@ -388,6 +394,8 @@
 <section class="grp">
   <div class="cell"><span class="ic" style="--c:#5856d6"><svg class="i " aria-hidden="true"><use href="#i-kisi"/></svg></span><label class="t" for="cls">Sınıf / şube</label><input id="cls" type="text" placeholder="6-A" autocomplete="off"></div>
   <button class="cell" id="lstBtn" type="button"><span class="ic" style="--c:#ff9500"><svg class="i " aria-hidden="true"><use href="#i-list"/></svg></span><span class="t">Sınıf listesi</span><span class="d" id="lstN"></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <button class="cell" id="eksBtn" type="button" hidden><span class="ic" style="--c:#ff2d55"><svg class="i " aria-hidden="true"><use href="#i-saat"/></svg></span><span class="t">Eksik öğrenciler</span><span class="d" id="eksN"></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <button class="cell" id="eoLst" type="button" hidden><span class="ic" style="--c:#34c759"><svg class="i " aria-hidden="true"><use href="#i-okul"/></svg></span><span class="t"><span id="eoLstT"></span></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
 </section>
 
 <div id="gridBox" hidden>
@@ -431,6 +439,7 @@
 
 <h2 class="gt">Kaydet ve gönder</h2>
 <section class="grp">
+  <button class="cell" id="konBtn" type="button" disabled><span class="ic" style="--c:#34c759"><svg class="i " aria-hidden="true"><use href="#i-tik"/></svg></span><span class="t">Kontrol et</span><span class="d" id="konN"></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
   <button class="cell" id="zip" type="button" disabled><span class="ic" style="--c:#007aff"><svg class="i " aria-hidden="true"><use href="#i-zip"/></svg></span><span class="t">ZIP olarak indir</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
   <button class="cell" id="share" type="button" disabled><span class="ic" style="--c:#32ade6"><svg class="i " aria-hidden="true"><use href="#i-share"/></svg></span><span class="t">Paylaş / Galeriye kaydet</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
   <button class="cell" id="eoBtn" type="button"><span class="ic" style="--c:#ff3b30"><svg class="i " aria-hidden="true"><use href="#i-okul"/></svg></span><span class="t">e-Okul'a gönder</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -482,7 +491,7 @@
 <div id="lst" hidden>
   <div class="lstbox">
     <div class="shn"><button class="tb" id="lstX" type="button">Vazgeç</button><b>Sınıf listesi <small id="lstCls"></small></b><button class="tb ana" id="lstSave" type="button">Kaydet</button></div>
-    <div class="sub" style="margin:0">Listenin fotoğrafını çek (e-Okul çıktısı), Excel/CSV seç ya da metni yapıştır. Okunanları aşağıda kontrol edip düzelt.</div>
+    <div class="sub" style="margin:0">Listenin fotoğrafını çek (e-Okul çıktısı), Excel/CSV seç ya da metni yapıştır. En kolayı: e-Okul yardımcısında “Sınıf listesini uygulamaya gönder”. Okunanları aşağıda kontrol edip düzelt.</div>
     <div class="row"><label class="btn" for="lstCap">Listenin fotoğrafını şimdi çek</label></div>
     <div class="row"><label class="btn sec" for="lstImg">Galeriden</label><label class="btn sec" for="lstFile">Excel / CSV</label></div>
     <input id="lstCap" type="file" accept="image/*" capture="environment" hidden><input id="lstImg" type="file" accept="image/*" hidden><input id="lstFile" type="file" accept=".xlsx,.xls,.csv,.txt" hidden>
@@ -510,6 +519,14 @@
     <button class="btn sec" id="ataSira" type="button">Buradan sonrasını liste sırasıyla doldur</button>
   </div>
 </div>
+
+<div id="kon" class="sayfa" role="dialog" aria-modal="true" aria-label="Kontrol" hidden><div class="atabox">
+  <div class="shn"><button class="tb" id="konX" type="button">Kapat</button><b>Kontrol <small id="konS"></small></b><button class="tb ana" id="konOk" type="button">Doğru</button></div>
+  <div id="konM" class="sub"></div><div id="konL"></div></div></div>
+
+<div id="eks" class="sayfa" role="dialog" aria-modal="true" aria-label="Eksik öğrenciler" hidden><div class="atabox">
+  <div class="shn"><span></span><b>Eksik öğrenciler</b><button class="tb ana" id="eksX" type="button">Bitti</button></div>
+  <div id="eksL"></div></div></div>
 
 <div id="kar" role="dialog" aria-modal="true" aria-label="Model karşılaştırma" hidden>
   <div class="atabox"><div class="shn"><span></span><b>Model karşılaştırma</b><button class="tb ana" id="karX" type="button">Kapat</button></div>
@@ -745,6 +762,7 @@
       e.stopPropagation();
       if (busy || it.inQ) { msg("İşlem sürerken silinemez, bitince sil."); return; }
       if (!(await sor(nmText(it) + " silinsin mi? Geri alınamaz.", [["Fotoğrafı sil", 1, "red"], ["Vazgeç", null]])) || busy || it.inQ) return;
+      if (it.stu) cekYaz(it.cls, [it.stu], false);   // silinen fotoğrafın öğrencisi yeniden eksik sayılır
       camRemove(it); noIsaret(); camAfter();
       $("#count").textContent = items.length ? items.length + " fotoğraf" : "";
       msg("Fotoğraf silindi.");
@@ -2418,8 +2436,10 @@
       const b = document.createElement("button"); b.type = "button"; b.textContent = ad + " " + n; b.setAttribute("aria-pressed", k === flt); b.onclick = () => { flt = k; suz(); }; box.appendChild(b);
     });
     const f = FLT.find(x => x[0] === flt)[2]; items.forEach(i => { if (i.el) i.el.hidden = !f(i); });
+    if (!$("#kon").hidden && !kon.sec) konCiz();
     const h = items.filter(i => i.hata).length, r = $("#retry"); r.hidden = busy || !h; r.textContent = "Hatalı " + h + " fotoğrafı yeniden dene";
-    $("#ataBtn").hidden = !items.length;
+    $("#ataBtn").hidden = !items.length; eksTxt();
+    { const b = items.filter(i => i.blob).length; $("#konBtn").disabled = !b; $("#konN").textContent = !b ? "" : konTamam() ? "✓ Onaylandı" : b + " fotoğraf"; }
     // alttaki çubuk: işlenecek varsa Başlat, hepsi hazırsa ZIP öne çıkar
     const bek = items.filter(i => !i.blob && !i.inQ).length, hz = items.some(i => i.blob);
     $("#zip2").hidden = busy || bek > 0 || !hz; $("#start").classList.toggle("sec", !bek && hz); $("#start").textContent = bek || !hz ? "Başlat" + (bek ? " (" + bek + ")" : "") : "Yeniden uygula"; $("#gridBox").hidden = !items.length;
@@ -2784,7 +2804,7 @@
     else if (ok) msg(ok + " fotoğraf hazır. Düzenlemek ya da yeniden çekmek için fotoğrafa dokun, sonra ZIP olarak indir.");
   };
   // listeden dokunulan fotoğrafı düzenleyicide "Yeniden çek" ile kamerada tekrar çek: aynı ad ve sırada değişir
-  $("#edcam").onclick = () => { const it = ed.it; if (!it) return; closeEditor(); openCam(it); };
+  $("#edcam").onclick = () => { const it = ed.it; if (!it) return; ed.onClose = null; closeEditor(); if (!$("#kon").hidden) konKapat(); openCam(it); };
   document.addEventListener("visibilitychange", () => { if (document.hidden && cam.on && !cam.proc) camStop(); else if (!document.hidden && cam.on && !cam.stream) camStart(cam.track ? "" : (() => { try { return localStorage.getItem("bgr-kamera") || ""; } catch (e) { return ""; } })()).then(() => { if (!cam.it) camLive(); }).catch(() => {}); });
 
   // ---------- ZIP (sıkıştırmasız) ----------
@@ -2887,8 +2907,9 @@
     if ($("#zipOrig").checked) for (const it of items) if (it.file) files.push({ name: uniqueName((it.cls ? it.cls + "/" : "") + "orijinal/" + it.name, used), data: new Uint8Array(await (it.raw || it.file).arrayBuffer()) });
     // listesi olan sınıflarda fotoğrafı olmayan öğrenciler
     const miss = [];
-    for (const c of clsList) { const L = lstGet(c); L.forEach(st => { if (!items.some(i => i.blob && (i.cls || "") === c && i.stu === st.no)) miss.push((c ? c + " / " : "") + st.no + " " + st.name); }); }
+    for (const c of clsList) { const L = lstGet(c); L.forEach(st => { if (!items.some(i => i.blob && (i.cls || "") === c && i.stu === st.no) && !tamamMi(c, st.no)) miss.push((c ? c + " / " : "") + st.no + " " + st.name); }); }
     if (miss.length) files.push({ name: "cekilmeyenler.txt", data: new TextEncoder().encode("Fotoğrafı çekilmeyen öğrenciler:\r\n" + miss.join("\r\n") + "\r\n") });
+    cekIsle(items.filter(i => i.blob));
     const z = makeZip(files), a = document.createElement("a");
     const zipName = "vesikalik_" + (clsList.length === 1 && clsList[0] ? clsList[0] + "_" : "") + new Date().toISOString().slice(0, 10) + ".zip";
     if (await dskSave(zipName, z)) return;
@@ -2920,22 +2941,37 @@
     if (f === "no" || !nm) return st.no + ".jpg";
     return f === "nus" ? (st.no + "_" + nm).replace(/ /g, "_") + ".jpg" : st.no + " " + nm + ".jpg";
   }
+  // Fotoğrafı ZIP'e giren / e-Okul'a gönderilen öğrenciler sınıf sınıf hatırlanır: liste temizlense de "eksik" görünmezler.
+  const CEK_KEY = "bgr-cekilen";
+  const cekAll = () => { try { return JSON.parse(localStorage.getItem(CEK_KEY) || "{}"); } catch (e) { return {}; } };
+  function cekYaz(c, nolar, var_) {
+    const o = cekAll(), k = c || "", m = o[k] || {}; nolar.forEach(n => { if (var_) m[n] = Date.now(); else delete m[n]; });
+    if (Object.keys(m).length) o[k] = m; else delete o[k];
+    try { localStorage.setItem(CEK_KEY, JSON.stringify(o)); } catch (e) {} eksTxt();
+  }
+  const cekIsle = L => { const g = {}; L.forEach(i => { if (i.stu) (g[i.cls || ""] = g[i.cls || ""] || []).push(i.stu); }); Object.keys(g).forEach(c => cekYaz(c, g[c], true)); };
+  const tamamMi = (c, no) => hasPhoto(c, no) || !!(cekAll()[c || ""] || {})[no];
+  const eksikler = c => lstGet(c).filter(x => !tamamMi(c, x.no));
+  function eksTxt() {
+    const S = Object.keys(lstAll()), n = S.reduce((a, c) => a + eksikler(c).length, 0);
+    $("#eksBtn").hidden = !S.length; $("#eksN").textContent = n ? n + " öğrenci" : "Yok";
+  }
   const hasPhoto = (c, no) => items.some(i => (i.cls || "") === c && i.stu === no);
-function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstN").textContent = n ? n + " öğrenci" : "Ekle"; }
+function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstN").textContent = n ? n + " öğrenci" : "Ekle"; eksTxt(); }
   // kamerada sıradaki öğrenci: fotoğrafı olmayan ilk öğrenci (cam.si'den sonra)
   function stuAdvance() {
     const L = lstGet(curCls()); if (!L.length) { cam.si = -1; return; }
-    for (let k = 1; k <= L.length; k++) { const j = (cam.si + k + L.length) % L.length; if (!hasPhoto(curCls(), L[j].no)) { cam.si = j; return; } }
+    for (let k = 1; k <= L.length; k++) { const j = (cam.si + k + L.length) % L.length; if (!tamamMi(curCls(), L[j].no)) { cam.si = j; return; } }
     cam.si = -2;   // herkes çekildi
   }
   const curStu = () => { const L = lstGet(curCls()); return cam.si >= 0 && L[cam.si] ? L[cam.si] : null; };
   function stuBar() {
     const L = lstGet(curCls()), bar = $("#camStu");
     bar.hidden = !L.length || !!cam.replace || cam.test; if (bar.hidden) return;
-    const done = L.filter(st => hasPhoto(curCls(), st.no)).length;
+    const done = L.filter(st => tamamMi(curCls(), st.no)).length;
     const sel = $("#stuSel");
     sel.innerHTML = "";
-    L.forEach((st, i) => { const o = document.createElement("option"); o.value = i; o.textContent = (i + 1) + "/" + L.length + " · " + st.no + " " + st.name + (hasPhoto(curCls(), st.no) ? " ✓" : ""); sel.appendChild(o); });
+    L.forEach((st, i) => { const o = document.createElement("option"); o.value = i; o.textContent = (i + 1) + "/" + L.length + " · " + st.no + " " + st.name + (tamamMi(curCls(), st.no) ? " ✓" : ""); sel.appendChild(o); });
     if (cam.si === -2) { const o = document.createElement("option"); o.value = -2; o.textContent = "✓ Listede herkes çekildi (" + done + "/" + L.length + ")"; sel.appendChild(o); sel.value = "-2"; return; }
     const st = curStu(); if (!st) { cam.si = -1; stuAdvance(); return stuBar(); }
     sel.value = String(cam.si);
@@ -2950,14 +2986,16 @@ function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstN").textContent
   // ---------- toplu numara atama: fotoğrafa bak, listedeki isme dokun, sıradaki numarasız fotoğrafa geç ----------
   const ata = { L: [], i: 0, url: "" };
   const ataSinif = it => !it.cls || it.cls === curCls();
-  $("#ataBtn").onclick = () => {
+  $("#ataBtn").onclick = () => ataAc();
+  function ataAc(hedef) {
+    if (hedef && hedef.cls && hedef.cls !== curCls()) clsSet(hedef.cls);
     if (busy) { msg("İşlem sürüyor, bitince numara ata."); return; }
     if (!lstGet(curCls()).length) { msg("Önce " + (curCls() || "bu sınıf") + " için sınıf listesini ekle."); $("#lstBtn").click(); return; }
     ata.L = items.filter(ataSinif);
     if (!ata.L.length) { msg("Listedeki fotoğraflar başka sınıfa ait. Sınıf / şube kutusunu kontrol et."); return; }
-    const ilk = ata.L.findIndex(i => !i.stu); ata.i = ilk < 0 ? 0 : ilk;
+    const ilk = ata.L.findIndex(i => !i.stu); ata.i = hedef ? Math.max(0, ata.L.indexOf(hedef)) : ilk < 0 ? 0 : ilk;
     $("#ata").hidden = false; document.body.style.overflow = "hidden"; $("#ataAra").value = ""; ataCiz();
-  };
+  }
   function ataCiz() {
     const it = ata.L[ata.i], C = curCls(), S = lstGet(C), al = new Map(ata.L.filter(i => i.stu).map(i => [i.stu, i]));
     if (ata.url) URL.revokeObjectURL(ata.url); ata.url = URL.createObjectURL(it.blob || it.file); $("#ataF").src = ata.url;
@@ -2986,7 +3024,7 @@ function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstN").textContent
   $("#ataG").onclick = () => { ata.i = Math.max(0, ata.i - 1); ataCiz(); };
   $("#ataS").onclick = () => { ata.i = Math.min(ata.L.length - 1, ata.i + 1); ataCiz(); };
   $("#ataSil").onclick = () => { noAta(ata.L[ata.i], ""); ataCiz(); };
-  $("#ataX").onclick = () => { $("#ata").hidden = true; document.body.style.overflow = ""; if (ata.url) URL.revokeObjectURL(ata.url); ata.url = ""; camAfter(); };
+  $("#ataX").onclick = () => { $("#ata").hidden = true; document.body.style.overflow = ""; if (ata.url) URL.revokeObjectURL(ata.url); ata.url = ""; camAfter(); if (!$("#kon").hidden) { document.body.style.overflow = "hidden"; konCiz(); } };
   $("#ataSira").onclick = async () => {
     const S = lstGet(curCls()), F = ata.L.slice(ata.i).filter(i => !i.stu);
     // başlangıç: listede, önceki atanmış son fotoğrafın öğrencisinden sonrası
@@ -2997,6 +3035,77 @@ function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstN").textContent
     for (let k = 0; k < n; k++) ataYaz(F[k], bos[k].no);
     ataCiz();
   };
+
+  // ---------- kontrol ekranı: yüklemeden önce yüz + numara + ad yan yana ----------
+  const kon = { ok: "", sec: null };
+  const konSig = () => items.filter(i => i.blob).map(i => i.id + ":" + (i.cls || "") + ":" + (i.stu || "") + ":" + i.name).join("|");
+  const konTamam = () => !!kon.ok && kon.ok === konSig();
+  function konCiz() {
+    const L = items.filter(i => i.blob), box = $("#konL"), y = box.scrollTop; box.textContent = "";
+    const say = new Map(); L.forEach(i => { if (i.stu) { const k = (i.cls || "") + "|" + i.stu; say.set(k, (say.get(k) || 0) + 1); } });
+    const kotu = i => !i.stu ? "Numara yok" : say.get((i.cls || "") + "|" + i.stu) > 1 ? "Aynı numara iki fotoğrafta" : "";
+    const nk = L.filter(kotu).length;
+    $("#konS").textContent = L.length + " fotoğraf"; $("#konM").textContent = kon.sec ? "Yer değişecek ikinci fotoğrafa dokun. Vazgeçmek için aynı fotoğrafa yeniden dokun."
+      : (nk ? nk + " fotoğrafta numara sorunu var (kırmızı). " : "") + "Yüz ile ad eşleşiyor mu bak. Yanlışsa fotoğrafa dokun.";
+    for (const c of [...new Set(L.map(i => i.cls || ""))]) {
+      const h = document.createElement("h2"); h.textContent = c || "Sınıfsız"; box.appendChild(h);
+      const g = document.createElement("div"); g.className = "kong"; box.appendChild(g); const S = lstGet(c);
+      L.filter(i => (i.cls || "") === c).sort((a, b) => (kotu(a) ? 0 : 1) - (kotu(b) ? 0 : 1) || (+a.stu || 0) - (+b.stu || 0)).forEach(i => {
+        const b = document.createElement("button"), im = new Image(), n = document.createElement("b"), a = document.createElement("span"), k = kotu(i), st = S.find(x => x.no === i.stu), w = i.orj ? [] : warnsOf(i);
+        b.type = "button"; b.className = "konk" + (k ? " kotu" : "") + (kon.sec === i ? " sec" : ""); im.src = i.url; im.alt = ""; n.textContent = i.stu || "?";
+        a.textContent = st ? st.name : i.stu ? (S.length ? "Listede yok" : i.name.replace(/\.jpg$/i, "").replace(/^\d+[ _]*/, "") || "Adı yok") : k; b.append(im, n, a);
+        const u = [k && i.stu ? k : "", ...w].filter(Boolean); if (u.length) { const m = document.createElement("small"); m.textContent = u.join(", "); b.appendChild(m); }
+        b.onclick = () => konDokun(i); g.appendChild(b);
+      });
+    }
+    box.scrollTop = y;
+  }
+  async function konDokun(i) {
+    if (kon.sec) {   // iki fotoğrafın öğrencisi yer değiştirir
+      const a = kon.sec; kon.sec = null;
+      if (a !== i) { const an = a.stu, ac = a.cls, bn = i.stu, bc = i.cls; a.cls = bc; i.cls = ac; noAta(a, bn); noAta(i, an); }
+      return konCiz();
+    }
+    const v = await sor((i.stu ? i.stu + " " : "") + i.name.replace(/\.jpg$/i, "").replace(/^\d+[ _]*/, ""), [["Başka öğrenciye ata", "ata", true], ["Başka fotoğrafla yer değiştir", "yer"], ["Kadrajı düzenle", "duz"], ["Yeniden çek", "cek"], ["Vazgeç", null]]);
+    if (!v || !items.includes(i)) return;
+    if (v === "ata") ataAc(i);
+    if (v === "yer") { kon.sec = i; konCiz(); }
+    if (v === "duz") { if (i.orj) { await sor("Bu fotoğraf orijinal arka planda. Düzenlemek için önce ana ekranda geri al düğmesine dokun.", [["Tamam", null]]); return; } ed.onClose = () => { document.body.style.overflow = "hidden"; konCiz(); }; await openEditor(i); if ($("#ed").hidden) ed.onClose = null; }
+    if (v === "cek") { konKapat(); openCam(i); }
+  }
+  function konAc() { if (busy || camQ.length) { msg("İşlem sürüyor, bitince kontrol et."); return; } noSenk(); kon.sec = null; $("#kon").hidden = false; document.body.style.overflow = "hidden"; konCiz(); $("#konL").scrollTop = 0; }
+  function konKapat() { kon.sec = null; $("#kon").hidden = true; document.body.style.overflow = ""; camAfter(); }
+  $("#konBtn").onclick = konAc; $("#konX").onclick = konKapat;
+  $("#konOk").onclick = async () => {
+    const L = items.filter(i => i.blob), yok = L.filter(i => !i.stu).length, cift = L.filter((i, n) => i.stu && L.findIndex(x => x.stu === i.stu && (x.cls || "") === (i.cls || "")) !== n).length;
+    if (cift) { await sor("Aynı numara birden çok fotoğrafta. Kırmızı çerçeveli olanları düzelt.", [["Tamam", null]]); return; }
+    if (yok && !(await sor(yok + " fotoğrafın numarası yok; bunlar e-Okul'a gönderilmez. Yine de onaylansın mı?", [["Onayla", 1, true], ["Vazgeç", null]]))) return;
+    kon.ok = konSig(); konKapat();
+    const v = await sor("Kontrol tamam. Ne yapılsın?", [...(eoHelper ? [["e-Okul'a gönder", "eo", true]] : []), ["ZIP indir", "zip", !eoHelper], ["Sonra", null]]);
+    if (v === "eo") $("#eoBtn").click(); if (v === "zip") $("#zip").click();
+  };
+
+  // ---------- eksik öğrenciler: gelmeyenler sınıf sınıf durur, başka gün yalnız onlar çekilir ----------
+  function eksCiz() {
+    const box = $("#eksL"); box.textContent = ""; const A = lstAll();
+    Object.keys(A).sort((a, b) => a.localeCompare(b, "tr", { numeric: true })).forEach(c => {
+      const E = eksikler(c), h = document.createElement("h2"); h.textContent = (c || "Sınıfsız") + ": " + (E.length ? E.length + " eksik" : "eksik yok") + " / " + A[c].length; box.appendChild(h);
+      if (E.length) {
+        const g = document.createElement("section"); g.className = "grp"; box.appendChild(g);
+        E.forEach(x => { const b = document.createElement("button"), n = document.createElement("b"), t = document.createElement("span"); b.type = "button"; b.className = "cell"; n.textContent = x.no; t.className = "t"; t.textContent = x.name; b.append(n, t);
+          b.onclick = async () => { const v = await sor(x.no + " " + x.name, [["Şimdi çek", "cek", true], ["Fotoğrafı var, eksik sayma", "var"], ["Vazgeç", null]]); if (v === "var") { cekYaz(c, [x.no], true); eksCiz(); } if (v === "cek") eksCek(c, x.no); }; g.appendChild(b); });
+        const k = document.createElement("button"); k.type = "button"; k.className = "btn"; k.textContent = "Yalnız eksikleri çek"; k.onclick = () => eksCek(c); box.appendChild(k);
+      }
+      if (Object.keys(cekAll()[c] || {}).length) { const r = document.createElement("button"); r.type = "button"; r.className = "btn sec red"; r.textContent = "Çekilenler kaydını sıfırla";
+        r.onclick = async () => { if (await sor((c || "Bu sınıf") + " için herkes yeniden eksik sayılsın mı? Fotoğraflar silinmez.", [["Sıfırla", 1, "red"], ["Vazgeç", null]])) { cekYaz(c, Object.keys(cekAll()[c] || {}), false); eksCiz(); } }; box.appendChild(r); }
+    });
+  }
+  async function eksCek(c, no) {
+    $("#eks").hidden = true; document.body.style.overflow = ""; if (items.length >= 40) { msg("40 fotoğraf sınırı dolu. ZIP'i indirip listeyi temizle, sonra eksikleri çek."); return; }
+    clsSet(c); const p = openCam(null); if (no) { const j = lstGet(c).findIndex(x => x.no === no); if (j >= 0 && cam.on) { cam.si = j; stuBar(); } } await p;
+  }
+  $("#eksBtn").onclick = () => { $("#eks").hidden = false; document.body.style.overflow = "hidden"; eksCiz(); };
+  $("#eksX").onclick = () => { $("#eks").hidden = true; document.body.style.overflow = ""; eksTxt(); };
 
   // satır ayrıştırma: baştaki sayılar (sıra no, okul no), ardından ad soyad; cinsiyet vb. atılır
   const LETTER = /^[A-Za-zÇĞİÖŞÜÂÎÛçğıöşüâîû'’.\-]+$/;
@@ -3245,7 +3354,7 @@ function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstN").textContent
   function lstDraw() {
     const box = $("#lstRows"); box.innerHTML = "";
     lstW.forEach((st, i) => {
-      const d = document.createElement("div"); d.className = "lr" + (hasPhoto(curCls(), st.no) ? " done" : "") + (st.kontrol ? " chk" : "");
+      const d = document.createElement("div"); d.className = "lr" + (tamamMi(curCls(), st.no) ? " done" : "") + (st.kontrol ? " chk" : "");
       d.innerHTML = '<span></span><input class="ln" inputmode="numeric" placeholder="No"><input class="lm" placeholder="AD SOYAD"><button type="button" aria-label="Sil">✕</button>';
       d.children[0].textContent = i + 1;
       const [ , n, m, x] = d.children; n.value = st.no; m.value = st.name;
@@ -3347,7 +3456,17 @@ function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstN").textContent
   // ---------- e-Okul yardımcısı (Tampermonkey betiği eokul-foto.user.js) ile konuşma ----------
   // Fotoğraflar aynı sayfa içinde betiğe verilir, hiçbir sunucuya gönderilmez. Betik e-Okul'da açık öğrencinin
   // fotoğraf kutusuna okul numarasına göre koyar; Kaydet'e öğretmen basar.
-  let eoHelper = null;
+  let eoHelper = null, eoListe = null;
+  // e-Okul yardımcısının okuduğu sınıf listesi: listeye eklenir, Kaydet'e basmadan yazılmaz
+  $("#eoLst").onclick = async () => {
+    const g = eoListe; if (!g) return;
+    if (g.cls && g.cls !== curCls()) clsSet(g.cls);
+    else if (!g.cls && !(await sor(g.L.length + " öğrenci " + (curCls() || "sınıf adı olmadan") + " olarak eklensin mi?" + (curCls() ? "" : " Önce Sınıf / şube kutusunu doldurman daha iyi olur."), [["Ekle", 1, true], ["Vazgeç", null]]))) return;
+    $("#lstBtn").click(); const eski = new Map(lstW.map(x => [x.no, x])), yeni = g.L.filter(x => !eski.has(x.no)).length, yok = lstW.filter(x => !g.L.some(y => y.no === x.no)).length;
+    g.L.forEach(x => { const e = eski.get(x.no); if (e) { e.name = x.name; e.kontrol = false; } else lstW.push({ ...x }); });
+    lstDraw(); $("#lstMsg").textContent = "e-Okul'dan " + g.L.length + " öğrenci geldi (" + yeni + " yeni)." + (yok ? " Eski listedeki " + yok + " öğrenci e-Okul'da yok; ayrıldıysa sil." : "") + " Kontrol edip Kaydet.";
+    eoListe = null; $("#eoLst").hidden = true; eoSay({ vfU: "listeAlindi" });
+  };
   const eoSay = o => window.postMessage(JSON.stringify(o), location.origin);
   const eoNo = it => it.stu || ((/^(\d{1,6})(?=[ _.]|$)/.exec(it.name) || [])[1] || "");
   function eoTxt(t) {
@@ -3362,12 +3481,18 @@ function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstN").textContent
     if (e.origin !== location.origin || typeof e.data !== "string" || !e.data.startsWith('{"vfY"')) return;
     let m; try { m = JSON.parse(e.data); } catch (er) { return; }
     if (m.vfY === "durum") { eoHelper = { surum: m.surum }; eoTxt(); }
+    if (m.vfY === "liste") {
+      const L = (Array.isArray(m.L) ? m.L : []).map(x => ({ no: String(x && x.no || "").replace(/\D/g, "").slice(0, 6), name: safeName(String(x && x.ad || "")).slice(0, 60).toLocaleUpperCase("tr") })).filter(x => x.no && x.name).slice(0, 80);
+      eoListe = L.length ? { cls: String(m.cls || "").slice(0, 12), L } : null;
+      $("#eoLst").hidden = !eoListe; if (eoListe) $("#eoLstT").textContent = "e-Okul listesini al: " + (eoListe.cls ? eoListe.cls + ", " : "") + L.length + " öğrenci";
+    }
     if (m.vfY === "gonderildi") { eoTxt("✓ " + m.adet + " fotoğraf e-Okul yardımcısına verildi. e-Okul’da öğrencinin fotoğraf ekranını açınca kendiliğinden yerleşir. Hepsi yüklenince yardımcıdaki kopyalar silinir."); }
   });
   $("#eoBtn").onclick = async () => {
     if (busy) return;
     await tazele();
     const list = items.filter(i => i.blob && eoNo(i));
+    if (list.length && eoHelper && !konTamam()) { konAc(); msg("Göndermeden önce fotoğraf ve adları kontrol et, sonra Doğru'ya bas."); return; }
     if (!list.length) { eoTxt("Okul numarası olan fotoğraf yok. Sınıf listesiyle çekim yap ya da dosya adını numarayla başlat (ör. 1234 AHMET YILMAZ)."); return; }
     if (!eoHelper) { eoTxt(); return; }
     const dup = new Map(); list.forEach(i => { const k = (i.cls || "") + "|" + eoNo(i); dup.set(k, (dup.get(k) || 0) + 1); });
@@ -3380,7 +3505,7 @@ function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstN").textContent
       for (let k = 0; k < u.length; k += 0x8000) b += String.fromCharCode.apply(null, u.subarray(k, k + 0x8000));
       fotolar.push({ no: eoNo(it), ad: it.name.replace(/\.jpg$/i, "").replace(/^\d{1,6}[ _-]*/, "").replace(/_/g, " "), cls: it.cls || "", dosya: it.name, b64: btoa(b) });
     }
-    eoSay({ vfU: "gonder", fotolar });
+    eoSay({ vfU: "gonder", fotolar }); cekIsle(list);
     if (noAd) msg(noAd + " fotoğrafın okul numarası olmadığı için gönderilmedi.");
   };
   eoSay({ vfU: "sor" });

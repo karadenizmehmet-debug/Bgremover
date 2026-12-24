@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Vesikalık – e-Okul fotoğraf yükleyici
 // @namespace    https://karadenizmehmet-debug.github.io/Bgremover/
-// @version      0.4.0
+// @version      0.5.0
 // @description  Vesikalık uygulamasında hazırlanan öğrenci fotoğraflarını e-Okul'da açık öğrencinin fotoğraf kutusuna okul numarasına göre yerleştirir. Kaydet’e öğretmen basar ya da “Tam otomatik” açılır.
 // @author       Mehmet Karadeniz, 2026-2027
 // @match        https://e-okul.meb.gov.tr/*
@@ -27,12 +27,16 @@
     const durumYolla = () => {
       const v = kayitli();
       yolla({ tur: 'durum', surum: GM_info.script.version, adet: v ? v.fotolar.length : 0, yuklenen: yuklenenler().size });
+      listeYolla();
     };
+    const listeYolla = () => { try { const l = JSON.parse(GM_getValue('liste', 'null')); if (l && Date.now() - l.zaman < 864e5) yolla({ tur: 'liste', cls: l.cls, L: l.L }); else if (l) GM_setValue('liste', 'null'); } catch (e) { /* yok */ } };
+    try { GM_addValueChangeListener('liste', (a, e, y, uzak) => { if (uzak && y !== 'null') listeYolla(); }); } catch (e) { /* desteklenmiyor: sayfaya dönünce sorulur */ }
     window.addEventListener('message', e => {
       if (e.origin !== location.origin || typeof e.data !== 'string' || !e.data.startsWith('{"vfU"')) return;
       let m;
       try { m = JSON.parse(e.data); } catch (err) { return; }
       if (m.vfU === 'sor') durumYolla();
+      if (m.vfU === 'listeAlindi') GM_setValue('liste', 'null');   // adlar tarayıcıda kalmasın
       if (m.vfU === 'gonder' && Array.isArray(m.fotolar)) {
         GM_setValue('fotolar', JSON.stringify({ zaman: Date.now(), fotolar: m.fotolar }));
         GM_setValue('yuklenen', '[]'); GM_setValue('bekleyen', 'null'); GM_setValue('bitti', 0);   // yeni gönderim: yüklenenler listesi sıfırlanır
@@ -267,6 +271,35 @@
     return en;
   }
 
+  // Uygulamaya gönderilecek sınıf listesi: "Okul No" ve ad sütunları başlıktan bulunur; tablo yoksa kart / seçim kutusu
+  function ogrenciListesi() {
+    let en = [];
+    for (const d of belgeler()) for (const t of d.querySelectorAll('table')) {
+      if (t.closest('#vf-panel')) continue;
+      let bas = null, iNo = -1;
+      for (const r of t.rows) { iNo = [...r.cells].findIndex(c => /^okul\s*no$/i.test(hucreYazi(c))); if (iNo >= 0 && r.cells.length > 1) { bas = r; break; } }
+      if (!bas) continue;
+      const H = [...bas.cells].map(c => hucreYazi(c).toLocaleLowerCase('tr')), iTam = H.findIndex(x => /^ad[ıi]?\s*(ve\s*)?soyad[ıi]?$|^öğrenci(nin)?\s*ad[ıi]/.test(x)), iAd = H.findIndex(x => /^ad[ıi]?$/.test(x)), iSoy = H.findIndex(x => /^soyad[ıi]?$/.test(x));
+      const L = [];
+      for (const r of t.rows) {
+        if (r === bas || r.cells.length <= iNo || r.querySelector('table')) continue;
+        const h = i => i >= 0 && r.cells[i] ? hucreYazi(r.cells[i]) : '', no = h(iNo); if (!/^\d{1,6}$/.test(no)) continue;
+        const ad = iTam >= 0 ? h(iTam) : iAd >= 0 ? (h(iAd) + ' ' + h(iSoy)).trim() : satirAd({ tr: r }).replace(/\s+(ERKEK|KIZ|Erkek|Kız|E|K)$/, '');
+        if (harfli(ad)) L.push({ no, ad });
+      }
+      if (L.length > en.length) en = L;
+    }
+    if (en.length < 2) { const K = kartlar().map(k => ({ no: k.no, ad: k.ad })); if (K.length > en.length) en = K; }
+    if (en.length < 2) { const s = ogrenciSecimi(); if (s) en = s.ops.map(o => ({ no: secenekNo(o.text), ad: o.text.replace(/[\d()\-–.]+/g, ' ').replace(/\s+/g, ' ').trim() })); }
+    const g = new Set(); return en.filter(x => !g.has(x.no) && g.add(x.no));
+  }
+  // seçili "6. Sınıf / A Şubesi" yazısından "6-A"; bulunamazsa boş
+  function sinifAdi() {
+    const bul = t => { const m = /(\d{1,2})\s*\.?\s*s[ıi]n[ıi]f\s*[\/\-–]?\s*([A-ZÇĞİÖŞÜ]{1,2})\s*(?:şube|sube)/i.exec(t || ''); return m ? m[1] + '-' + m[2].toLocaleUpperCase('tr') : ''; };
+    for (const d of belgeler()) for (const s of d.querySelectorAll('select')) { const o = s.options[s.selectedIndex], v = o && bul(o.text); if (v) return v; }
+    const f = new Set(belgeler().flatMap(d => [...((d.body && d.body.innerText) || '').matchAll(/\d{1,2}\s*\.?\s*s[ıi]n[ıi]f\s*[\/\-–]?\s*[A-ZÇĞİÖŞÜ]{1,2}\s*(?:şube|sube)/gi)].map(m => bul(m[0]))));
+    return f.size === 1 ? [...f][0] : '';
+  }
   // satırdaki ad soyad: rakam olmayan, harfli hücreler (T.C. no, okul no, sınıf hariç)
   const satirAd = r => [...r.tr.cells].map(hucreYazi).filter(t => /^[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜa-zçğıöşü .'-]*$/.test(t) && !donemMi(t)).join(' ');
   // e-Okul masaüstü düzeni telefonda küçük görünür: panel yakınlaştırmadan bağımsız normal boyutta dursun
@@ -323,6 +356,7 @@
         <div class="vf-s">Numara bulunamazsa fotoğrafı elle seç:</div>
         <select id="vf-elle"></select>
         <div class="vf-s" id="vf-tani"></div>
+        <button class="vf-b" id="vf-liste">📋 Sınıf listesini uygulamaya gönder</button>
         <button class="vf-b" id="vf-sil">🗑 Fotoğrafları bu tarayıcıdan sil</button>
         <button class="vf-b" id="vf-kod">📋 Sayfa bilgisini kopyala (destek için)</button>
         <textarea id="vf-kodt" readonly style="display:none;width:100%;height:90px;font-size:11px"></textarea>
@@ -387,6 +421,14 @@
       } catch (er) { durum('ZIP okunamadı: ' + (er.message || er)); }
     });
     $('#vf-ac').addEventListener('click', () => { if (p.classList.contains('acik')) p.classList.remove('acik'); else ac(); });
+    $('#vf-liste').addEventListener('click', async () => {
+      const L = ogrenciListesi(), cls = sinifAdi();
+      if (L.length < 2) { durum('Bu sayfada sınıf listesi bulunamadı. Sınıfı seçip Listele’ye basın.'); return; }
+      GM_setValue('liste', JSON.stringify({ zaman: Date.now(), cls, L }));
+      // uygulama başka tarayıcıdaysa aynı liste panodan yapıştırılabilir
+      let pano = false; try { await navigator.clipboard.writeText(L.map(x => x.no + ' ' + x.ad).join('\n')); pano = true; } catch (e) { /* izin yok */ }
+      durum(`${cls ? cls + ': ' : ''}${L.length} öğrenci hazır (${L[0].no} ${L[0].ad} … ${L[L.length - 1].no} ${L[L.length - 1].ad}).\nVesikalık uygulamasını bu tarayıcıda açıp “e-Okul listesini al”a basın.` + (pano ? '\nBaşka tarayıcıdaysa: Sınıf listesi kutusuna yapıştırın (panoya kopyalandı).' : ''));
+    });
     $('#vf-sil').addEventListener('click', () => {
       if (!confirm('Uygulamadan gelen fotoğraflar bu tarayıcıdan silinsin mi? (Uygulamadaki ve ZIP’teki kopyalar kalır.)')) return;
       fotolariSil(); GM_setValue('bitti', 0); GM_setValue('tamOto', false); $('#vf-oto').checked = false; durum('Fotoğraflar silindi.'); ciz();
