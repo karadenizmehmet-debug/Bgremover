@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Mehmet Karadeniz, 2026-2027">
 <meta name="copyright" content="© Mehmet Karadeniz, 2026-2027. Tüm hakları saklıdır.">
-<meta name="version" content="3.30">
-<meta name="theme-color" content="#0f172a">
+<meta name="version" content="3.31">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -79,7 +79,7 @@
 </script>
 <title>e-Okul Fotoğraf Düzenleme Otomasyonu</title>
 <style>
-  :root{--bg:#0f172a;--card:#1e293b;--line:#334155;--txt:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--ok:#4ade80;--err:#f87171}
+  :root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--c2:#2c2c2e;--c3:#3a3a3c;--line:rgba(84,84,88,.6);--txt:#fff;--mut:#a1a1a8;--acc:#0a84ff;--lnk:#4aa3ff;--ok:#30d158;--err:#ff6961;--warn:#ffb340;--blur:rgba(22,22,24,.78)}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,sans-serif;padding:16px;max-width:760px;margin-inline:auto}
   h1{font-size:1.3rem;margin:0 0 2px}
@@ -142,9 +142,6 @@
   #ataL button{flex:0 0 auto;text-align:left;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;cursor:pointer}
   #ataL button.on{border-color:var(--ok);border-width:2px}#ataL button.dolu{opacity:.55}
   #ataL button b{display:inline-block;min-width:3.4em}
-  :root[data-theme="light"] .it .del,:root[data-theme="light"] .it .orj{background:rgba(255,255,255,.88)}:root[data-theme="light"] .it .orj{color:#1d4ed8}:root[data-theme="light"] .it .del{color:#b91c1c}
-  :root[data-theme="light"] .it .orj.on{background:#2563eb;color:#fff}
-  :root[data-theme="light"] .it .no.dup{background:#fee2e2}
   #sor{position:fixed;inset:0;background:rgba(2,6,23,.75);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
   #sor[hidden]{display:none}
   .sorbox{width:100%;max-width:400px;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -157,7 +154,7 @@
   #orgC{display:block;margin:0 auto;touch-action:none;border-radius:4px}
   .orgbox .row{margin-top:8px;flex-wrap:nowrap}
   .orgbox .row .btn{flex:1;padding:11px 6px;font-size:.85rem}
-  #orgHint{font-size:.8rem;color:#94a3b8;text-align:center;margin-top:6px}
+  #orgHint{font-size:.8rem;color:var(--mut);text-align:center;margin-top:6px}
   .lstbox{width:100%;max-width:460px;color:#e2e8f0}
   .lstbox h3{margin:4px 0 8px;font-size:1.05rem}
   .lstbox .row{margin-top:8px;flex-wrap:nowrap}
@@ -166,13 +163,13 @@
   .lstbox select{width:100%;padding:9px;border-radius:10px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font:inherit}
   #lstRows{margin-top:8px}
   .lr{display:flex;gap:6px;align-items:center;margin:4px 0}
-  .lr span{flex:0 0 26px;color:#64748b;font-size:.75rem;text-align:right}
+  .lr span{flex:0 0 26px;color:var(--mut);font-size:.75rem;text-align:right}
   .lr input{min-width:0;padding:7px 8px;border-radius:8px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font:inherit;font-size:.85rem}
   .lr .ln{flex:0 0 74px}.lr .lm{flex:1}
   .lr button{flex:0 0 30px;height:30px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#f87171;cursor:pointer}
   .lr.done input{border-color:#166534}
   .lr.chk .ln{border-color:#f59e0b;background:#422006}
-  #lstMsg{font-size:.8rem;color:#94a3b8;margin-top:6px;min-height:1.2em}
+  #lstMsg{font-size:.8rem;color:var(--mut);margin-top:6px;min-height:1.2em}
   #camStu{display:flex;align-items:center;gap:8px;margin:0 0 8px;background:#0c4a6e;border:1px solid #38bdf8;border-radius:12px;padding:6px 8px;color:#e0f2fe;font-size:.9rem}
   #camStu[hidden]{display:none}
   #camStu select{flex:1;min-width:0;text-align:center;text-align-last:center;font:inherit;font-weight:600;background:transparent;color:#e0f2fe;border:0;padding:6px 2px;appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis}
@@ -187,15 +184,6 @@
   .edbox .row .btn{flex:1;padding:12px}
   .edbox .row{margin-top:8px}
   /* Normal (açık) mod: varsayılan görünüm koyudur ve değişmez; yalnızca data-theme="light" iken geçerli */
-  :root[data-theme="light"]{color-scheme:light;--bg:#f1f5f9;--card:#ffffff;--line:#d5dde8;--txt:#0f172a;--mut:#5b6b82;--ok:#15803d;--err:#dc2626}
-  :root[data-theme="light"] .btn.sec{background:#e2e8f0}
-  :root[data-theme="light"] select,:root[data-theme="light"] .it{background:#f8fafc}
-  :root[data-theme="light"] #bar{background:#e2e8f0}
-  :root[data-theme="light"] .it .ph{background:#e2e8f0}
-  :root[data-theme="light"] .it.ok.warn .st{color:#b45309}
-  :root[data-theme="light"] #warnBox{border-color:#d97706;background:#fef3c7}
-  :root[data-theme="light"] #warnBox b{color:#92400e}
-  :root[data-theme="light"] #ed{background:rgba(241,245,249,.97)}
   #temaDugme,.paylasBtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;margin:-6px 0 -6px 8px;vertical-align:middle;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:9px;cursor:pointer;font:inherit}
   #temaDugme svg,.paylasBtn svg{width:18px;height:18px;display:block}
   /* uygulama içinden çekim */
@@ -277,200 +265,272 @@
     #camLive,#camRev{height:100%}
     .shutter{width:62px;height:62px}
   }
+
+  /* ================= iOS görünümü ================= */
+  :root[data-theme="light"]{color-scheme:light;--bg:#f2f2f7;--card:#fff;--c2:#e9e9ee;--c3:#d8d8de;--line:rgba(60,60,67,.2);--txt:#000;--mut:#68686e;--acc:#0070e8;--lnk:#0066d6;--ok:#1c7c36;--err:#d70015;--warn:#a85b00;--blur:rgba(249,249,251,.82)}
+  html{-webkit-text-size-adjust:100%}
+  body{font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,system-ui,sans-serif;letter-spacing:-.012em;padding:0 16px calc(150px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+  button,input,select,textarea,label{font-family:inherit;letter-spacing:inherit}
+  :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+  .i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+  .nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;background:var(--blur);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+  .nav h1{flex:1;margin:0;font-size:1.9rem;line-height:1.15;font-weight:700;letter-spacing:-.025em}
+  .nav h1 small{font-size:.82rem;font-weight:500;color:var(--mut);letter-spacing:0}
+  #temaDugme.nb,.paylasBtn.nb{width:44px;height:44px;margin:0;border:0;border-radius:50%;background:var(--card);color:var(--lnk);display:grid;place-items:center}
+  .nb svg{width:21px!important;height:21px!important}
+  .sub{font-size:.86rem;margin:0}.lead{margin:2px 0 16px}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+  .big>button,.big>label{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:124px;padding:14px;border:0;border-radius:20px;background:var(--card);color:var(--txt);text-align:left;cursor:pointer;transition:transform .15s,opacity .15s}
+  .big .i{width:32px;height:32px;margin-bottom:auto;color:var(--lnk)}
+  .big b{font-size:1.08rem;font-weight:600}.big span{font-size:.82rem;color:var(--mut)}
+  .big>button{background:var(--acc);color:#fff}.big>button .i,.big>button span{color:#fff}
+  .big>*:active{transform:scale(.97)}
+  .grp{background:var(--card);border:0;border-radius:14px;padding:0;margin:0 0 22px;overflow:hidden}
+  .grp:has(>#ataBtn[hidden]){display:none}
+  .cell{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:0;background:none;color:var(--txt);font-size:1rem;text-align:left;cursor:pointer;position:relative}
+  div.cell{cursor:default}.cell[hidden]{display:none}
+  .grp>.cell:not(:last-child)::after{content:"";position:absolute;left:56px;right:0;bottom:0;border-bottom:1px solid var(--line)}
+  .grp>.cell:not(:has(.ic))::after{left:14px!important}
+  button.cell:active,summary.cell:active,.f.link:active{background:var(--c2)}
+  .cell:disabled{opacity:.38;cursor:default}
+  .cell .t,.f .t{flex:1;min-width:0}.cell .d{color:var(--mut)}
+  .ic{width:30px;height:30px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}.ic .i{width:20px;height:20px}
+  .chev{width:16px;height:16px;stroke-width:2.6;color:var(--mut);opacity:.7}.geri{transform:rotate(180deg)}
+  .cell.red{justify-content:center}.cell.red .t{text-align:center;color:var(--err)}
+  .cell.col{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px 14px}
+  #cls{width:44%;border:0;background:none;color:var(--txt);font-size:1rem;text-align:right;padding:10px 0;outline-offset:0}#cls::placeholder{color:var(--mut)}
+  .gt,.gh h2{font-size:1.22rem;font-weight:700;letter-spacing:-.02em;margin:0 0 8px 2px}.gh{display:flex;align-items:baseline;justify-content:space-between}#count{color:var(--mut);font-size:.88rem}
+  .gf{margin:-14px 14px 22px;font-size:.8rem;color:var(--mut);line-height:1.4}.gf:empty{display:none}a{color:var(--lnk)}
+  .renk{display:flex;align-items:center;justify-content:space-between;gap:8px}#sw{display:contents}
+  .sw,#custom{width:40px;height:40px;border-radius:50%;border:0;padding:0;outline:1px solid var(--line);outline-offset:0;cursor:pointer}
+  .sw.on{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--acc)}
+  #custom{-webkit-appearance:none;appearance:none;background:conic-gradient(#ff453a,#ffd60a,#30d158,#0a84ff,#bf5af2,#ff453a);padding:7px}
+  #custom::-webkit-color-swatch-wrapper{padding:0}#custom::-webkit-color-swatch{border:2px solid var(--card);border-radius:50%}
+  .adv{margin:0;position:relative}.adv>summary{list-style:none;padding:8px 14px;color:var(--txt);font-size:1rem}.adv>summary::-webkit-details-marker{display:none}
+  .adv .chev{transition:transform .2s}.adv[open]>summary .chev{transform:rotate(90deg)}
+  .advb{border-top:1px solid var(--line)}
+  .f{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:9px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--txt);font-size:.96rem;text-align:left}
+  .advb>.f:last-child{border-bottom:0}
+  .f.col{flex-direction:column;align-items:stretch;gap:6px}.fl{display:flex;justify-content:space-between;color:var(--txt)}.fl>span:last-child,.fl>b{color:var(--mut);font-weight:400}.fl b{font-weight:400}
+  .f small{display:block;color:var(--mut);font-size:.78rem;line-height:1.35;margin-top:1px}.f.link{color:var(--lnk);cursor:pointer}
+  .f select{width:auto;max-width:56%;border:0;background:none;color:var(--mut);font-size:.94rem;padding:8px 0;text-align:right;text-overflow:ellipsis}.f select option{color:var(--txt);background:var(--card)}
+  .sw-i{-webkit-appearance:none;appearance:none;flex:none;width:51px;height:31px;margin:0;border-radius:16px;background:var(--c3);position:relative;cursor:pointer;transition:background .2s}
+  .sw-i::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.28);transition:transform .2s}
+  .sw-i:checked{background:#34c759}.sw-i:checked::after{transform:translateX(20px)}
+  input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:32px;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--c3)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.1)}
+  input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--c3)}input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+  .btn{border-radius:14px;padding:14px;font-size:1.02rem;font-weight:600;color:#fff;transition:opacity .15s,transform .15s}.btn.sec{background:var(--c2);color:var(--lnk)}.btn.red,.btn.sec.red{color:var(--err)}.btn:active{transform:scale(.98);opacity:.75}
+  #dskBar{border:0;border-radius:14px;margin-top:10px}#ed .edview canvas{border-radius:14px}#warnBox{background:var(--card);border:0;border-radius:14px;padding:12px 14px;margin:0 0 22px;font-size:.84rem;color:var(--txt)}#warnBox b{color:var(--warn)}
+  .flt{display:flex;gap:2px;flex-wrap:nowrap;padding:2px;border-radius:10px;background:var(--c2);margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+  .flt button{flex:1 0 auto;border:0;border-radius:8px;background:none;color:var(--txt);padding:10px 12px;font-size:.84rem;font-weight:500}
+  .flt button[aria-pressed=true]{background:var(--card);color:var(--txt);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.16)}:root:not([data-theme="light"]) .flt button[aria-pressed=true]{background:#636366}
+  #grid{gap:10px;margin-bottom:14px}
+  .it{background:var(--card);border:0;border-radius:14px;padding:6px 6px 8px;font-size:.72rem}.it .ph{background:var(--c2);border-radius:10px}.it .st{line-height:1.3;margin-top:1px}.it.ok.warn .st{color:var(--warn)}
+  .it .del,.it .orj{top:9px;width:32px;height:32px;background:rgba(28,28,30,.72)!important;color:#fff!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);place-items:center}.it .del{right:9px;display:grid}.it .orj{left:9px}.it.ok .orj,.it.er .orj{display:grid}.it .orj.on{background:var(--acc)!important}.it .del .i,.it .orj .i{width:17px;height:17px;stroke-width:2.2}
+  .it .no{border:0;border-radius:9px;background:var(--c2);color:var(--txt);padding:8px 4px;font-size:.86rem;margin-top:6px}.it .no.ok{box-shadow:inset 0 0 0 1.5px var(--ok)}.it .no.dup{background:var(--c2);box-shadow:inset 0 0 0 2px var(--err)}
+  #dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--blur);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  #dock:has(#start:disabled):has(#msg:empty):has(#stop[hidden]){display:none}#dock:has(#stop[hidden]) #bar{display:none!important}
+  .dockin{max-width:728px;margin:0 auto}#dock .row{flex-wrap:nowrap}#dock .row .btn{flex:1}#start:disabled{display:none}
+  #msg{margin:0 2px 8px;min-height:0;font-size:.84rem;line-height:1.35;max-height:5.4em;overflow:auto}#msg:empty{display:none}#bar{height:4px;border-radius:2px;background:var(--c3);margin:0 0 10px}
+  footer{margin:6px 0 0;font-size:.78rem}
+  /* alttan açılan sayfalar */
+  #lst,#ata,#kar,#org,#ed{background:var(--bg);color:var(--txt);padding:0 16px calc(16px + env(safe-area-inset-bottom));align-items:flex-start}
+  #ata,#kar{align-items:stretch}#lst>*,#ata>*,#kar>*,#org>*,#ed>*{animation:ac .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes ac{from{transform:translateY(36px);opacity:0}}
+  .shn{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:minmax(70px,auto) minmax(0,1fr) minmax(70px,auto);align-items:center;gap:6px;margin:0 -16px 8px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:var(--blur);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  .shn b{text-align:center;font-size:1.02rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;color:var(--txt)}.shn small{display:block;font-weight:400;font-size:.76rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis}.shn small:empty{display:none}
+  .tb{min-height:44px;padding:0 8px;border:0;background:none;color:var(--lnk);font-size:1rem;text-align:left;cursor:pointer}.tb.ana{font-weight:600;text-align:right}
+  .lstbox,.orgbox,.edbox,.trbox{color:var(--txt)}.lstbox{max-width:560px}.lstbox .row .btn,.atabox .row .btn,.orgbox .row .btn,.edbox .row .btn{padding:12px 6px;font-size:.92rem}
+  .lstbox textarea,.lstbox select{background:var(--card);color:var(--txt);border:0;border-radius:12px;padding:12px;font-size:.92rem;margin-top:8px}
+  #lstRows{background:var(--card);border-radius:14px;padding:0 10px;margin-top:10px}.lr{margin:0;padding:5px 0}.lr+.lr{border-top:1px solid var(--line)}
+  .lr input{background:none;border:0;color:var(--txt);font-size:.95rem;padding:9px 6px}.lr .ln{color:var(--lnk)}.lr button{border:0;background:none;color:var(--err);width:40px;height:40px;flex-basis:40px}.lr.chk{margin:0}.lr.chk .ln{background:rgba(255,149,0,.24);border-radius:8px}.lr.done span{color:var(--ok)}
+  .edhint,#orgHint{color:var(--mut)}#ataF{border-radius:16px}
+  #ataAra{background:var(--c2);border:0;border-radius:12px;padding:12px}#ataL{gap:0;background:var(--card);border-radius:14px}#ataL button{border:0;border-radius:0;background:none;padding:14px}#ataL button+button{border-top:1px solid var(--line)}#ataL button.on{border:0;box-shadow:inset 0 0 0 2px var(--ok);border-radius:14px}
+  /* eylem sayfası */
+  #sor{align-items:flex-end;background:rgba(0,0,0,.45);padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
+  .sorbox{max-width:480px;padding:0;border:0;background:none;animation:ac .25s cubic-bezier(.2,.8,.2,1)}
+  .sorbox p{margin:0;padding:16px 18px;background:var(--card);border-radius:16px 16px 0 0;text-align:center;font-size:.88rem;color:var(--mut)}
+  .sorbox .btn{margin:0;border-radius:0;border-top:1px solid var(--line);background:var(--card);color:var(--lnk);font-size:1.12rem;font-weight:400;padding:16px}.sorbox .btn.ana{font-weight:600}.sorbox .btn.red{color:var(--err)}
+  .sorbox .btn:nth-last-child(2),.sorbox .btn:only-child{border-radius:0 0 16px 16px}.sorbox .btn.cancel{margin-top:8px;border-radius:16px;border:0;font-weight:600}.sorbox .btn:active{transform:none}
+  /* kamera: iPhone kamerası gibi siyah zemin, sarı seçim, beyaz deklanşör */
+  #cam,#tRep{background:#000;color:#fff;--card:#1c1c1e;--c2:#2c2c2e;--c3:#48484a;--mut:#b0b0b6;--txt:#fff;--lnk:#fff;--line:rgba(84,84,88,.6);--ok:#30d158}
+  #cam{padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+  .camtop select{background:#1c1c1e;border:0;border-radius:22px;color:#fff;padding:11px 14px;font-size:.9rem}.camtop .btn{border-radius:22px;min-height:44px;padding:0 16px;background:#1c1c1e;color:#fff}#camSetBtn{padding:0 11px}#camClose{color:#ffd60a}
+  #camStu{background:#1c1c1e;border:0;border-radius:16px;color:#fff;padding:4px}#camStu select{color:#fff;font-size:1.02rem}#camStu select option{background:#1c1c1e}#camStu button{border:0;background:none;color:#ffd60a;width:44px;height:44px;flex-basis:44px;display:grid;place-items:center}
+  #camV,#camC{border-radius:16px}.camguide{border:2px solid rgba(255,255,255,.55);border-radius:18px}.camguide::after{border:2px solid rgba(255,255,255,.6)}.camguide.bad{border-color:#ffd60a}.camguide.ok{border-color:#30d158}.camguide.ok::after{border-color:#30d158}
+  #camInfo{color:#fff;font-size:.88rem}#camInfo.warn{color:#ffd60a}#camInfo.good{color:#30d158}
+  .shutter{width:70px;height:70px;border:0;background:#fff;box-shadow:0 0 0 4px #000,0 0 0 8px #fff;margin:12px auto 14px;transition:transform .1s}.shutter:active{transform:scale(.9)}
+  .camopts button,.camopts input{border:0;background:#1c1c1e;color:#fff;border-radius:20px;padding:11px 15px;font-size:.86rem}.camopts button.on,#optTest.on{background:#ffd60a;color:#000;font-weight:600}.camopts button.on::before{content:none}
+  #camSetBox{background:#1c1c1e;border:0;border-radius:16px;color:#fff}#camSetBox .cs select{background:#2c2c2e;border:0;color:#fff}#camLast{border:0;border-radius:12px;background:#1c1c1e;color:#fff;width:70px;padding:3px}#camLast span{display:block;font-size:.66rem;line-height:1.15;padding:3px 0}#camLast img{border-radius:9px}
+  #ortBox{background:#1c1c1e;border:0;border-radius:16px}#ortBox .bad{color:#ffd60a}#camName{background:#1c1c1e;border:0;border-radius:14px;color:#fff;padding:13px}#camFocus{border-color:#ffd60a}#camNext{background:#ffd60a;color:#000}
+  #tRepSum{background:#1c1c1e;border:0}#tRepList .tri{border-color:rgba(84,84,88,.6)}.trbox{color:#fff}
+  @media (max-width:340px){.big{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="dskBar" hidden></div>
-<h1>e-Okul Fotoğraf Düzenleme Otomasyonu <small style="font-size:.7rem;font-weight:400;color:var(--mut);white-space:nowrap">v3.30</small><button type="button" id="temaDugme" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn"></button></h1>
-<p class="sub">Arka planı değiştirir, yüzü ortalar, e-Okul boyutuna getirir. Her şey telefonda işlenir, fotoğraflar internete gönderilmez.</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13" r="3.6"/></symbol><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.4" cy="9.6" r="1.6"/><path d="m3.6 17.4 4.9-4.6 3.4 3 3.6-3.9 5 4.9"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01" stroke-width="2.6"/></symbol><symbol id="i-kisi" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-4 3.4-6 7.2-6s6.600 2 7.200 6"/></symbol><symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7.500h9M17 7.500h3M4 16.500h3M11 16.500h9"/><circle cx="15" cy="7.500" r="2"/><circle cx="9" cy="16.500" r="2"/></symbol><symbol id="i-zip" viewBox="0 0 24 24"><path d="M12 3.500v11M7.800 10.500l4.200 4.200 4.200-4.200"/><path d="M4 15v3.500A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500V15"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-3.800L16 7"/><path d="M8 10.500H6.500A1.500 1.500 0 0 0 5 12v7a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-7a1.500 1.500 0 0 0-1.500-1.500H16"/></symbol><symbol id="i-okul" viewBox="0 0 24 24"><path d="m3 9.500 9-4.500 9 4.500-9 4.500-9-4.500Z"/><path d="M7 11.800V16c1.400 1.300 3 1.900 5 1.900s3.600-.6 5-1.900v-4.200M21 9.500V15"/></symbol><symbol id="i-cop" viewBox="0 0 24 24"><path d="M4.500 6.500h15M9.500 6.500V4.800A.8.8 0 0 1 10.300 4h3.400a.8.8 0 0 1 .8.8v1.700M6.500 6.500l.8 12a1.500 1.500 0 0 0 1.500 1.500h6.400a1.500 1.500 0 0 0 1.500-1.500l.8-12"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M7 18.500a4.500 4.500 0 0 1-.6-8.960 6 6 0 0 1 11.500 1.260A3.900 3.900 0 0 1 17.500 18.500"/><path d="M12 11.500v7.500M9.300 16.500 12 19.200l2.700-2.700"/></symbol><symbol id="i-no" viewBox="0 0 24 24"><path d="M9.500 4 7.500 20M16.500 4l-2 16M4.500 9h16M3.500 15h16"/></symbol><symbol id="i-orj" viewBox="0 0 24 24"><path d="M4 4.500v5h5"/><path d="M4.600 9.500A8 8 0 1 1 4 13.500"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/></symbol></svg>
+<header class="nav">
+  <h1>Vesikalık <small>v3.31</small></h1>
+  <button type="button" id="temaDugme" class="nb" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn nb"></button>
+</header>
+<p class="sub lead">e-Okul Fotoğraf Düzenleme Otomasyonu. Fotoğraflar bu cihazda işlenir, internete gönderilmez.</p>
 
-<section>
-  <label class="btn" for="file">🖼 Fotoğrafları seç (en fazla 40)</label>
+<div class="big">
+  <button id="camBtn" type="button"><svg class="i " aria-hidden="true"><use href="#i-cam"/></svg><b>Çek</b><span>Sırayla, otomatik</span></button>
+  <label for="file" tabindex="0" role="button"><svg class="i " aria-hidden="true"><use href="#i-photo"/></svg><b>Galeriden seç</b><span>En fazla 40 fotoğraf</span></label>
   <input id="file" type="file" accept="image/*" multiple hidden>
-  <div style="height:8px"></div>
-  <button class="btn sec" id="camBtn" type="button">📷 Uygulama içinden çek (tek tek kontrol ederek)</button>
-  <div style="height:8px"></div>
-  <button class="btn sec" id="lstBtn" type="button">📋 Sınıf listesi (çekimde okul no + ad soyad ile adlandır)</button>
-  <div class="clsrow"><span>Sınıf / şube</span><input id="cls" type="text" placeholder="ör. 6-A (isteğe bağlı, ZIP'te klasör olur)" autocomplete="off"></div>
-  <div id="count" class="sub" style="margin:8px 0 0"></div>
+</div>
+
+<section class="grp">
+  <div class="cell"><span class="ic" style="--c:#5856d6"><svg class="i " aria-hidden="true"><use href="#i-kisi"/></svg></span><label class="t" for="cls">Sınıf / şube</label><input id="cls" type="text" placeholder="6-A" autocomplete="off"></div>
+  <button class="cell" id="lstBtn" type="button"><span class="ic" style="--c:#ff9500"><svg class="i " aria-hidden="true"><use href="#i-list"/></svg></span><span class="t">Sınıf listesi</span><span class="d" id="lstN"></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
 </section>
 
-<section>
-  <label class="l" style="margin-top:0" for="custom">Arka plan rengi (sondaki kutu: özel renk)</label>
-  <div class="row"><div class="row" id="sw"></div><input type="color" id="custom" value="#ffffff" aria-label="Özel renk"></div>
-
-  <details class="adv"><summary>⚙ Gelişmiş ayarlar (kadraj, model, boyut)</summary>
-  <label class="l">Yakınlık: <b id="zv">100</b>%</label>
-  <input type="range" id="zoom" min="80" max="130" step="5" value="100">
-
-  <label class="l">Yüzün ortadan en fazla kayması: <b id="sv">16</b>%</label>
-  <input type="range" id="shift" min="0" max="16" step="1" value="16">
-
-  <label class="l">Yatay ortalama</label>
-  <select id="hcenter">
-    <option value="head" selected>Başa göre: kafanın sağı ve solu eşit (önerilen)</option>
-    <option value="face">Yüze (gözlere) göre</option>
-  </select>
-
-  <label class="l">Dikey hizalama</label>
-  <select id="align">
-    <option value="eye" selected>Göz hizası hepsinde aynı</option>
-    <option value="head">Baş üstü boşluğu hepsinde aynı</option>
-  </select>
-
-  <div id="headBox" hidden>
-    <label class="l">Baş üstü boşluğu: <b id="hv">5</b>%</label>
-    <input type="range" id="head" min="2" max="14" step="1" value="5">
-  </div>
-  <div id="eyeBox">
-    <label class="l">Göz hizası (üstten): <b id="tv">38</b>%</label>
-    <input type="range" id="top" min="30" max="48" step="1" value="38">
-  </div>
-
-  <label class="l">Model (hız / kalite)</label>
-  <select id="model">
-    <option value="rmbg" selected>RMBG (önerilen, hızlı)</option>
-    <option value="modnet">MODNet (portre modeli, denemelik)</option>
-    <option value="isnet_fp16">Eski motor: Dengeli (yavaş)</option>
-    <option value="isnet">Eski motor: En iyi kenar (yavaş)</option>
-  </select>
-
-  <div class="row" style="margin-top:8px"><button class="btn sec" id="karBtn" type="button" style="flex:1;padding:11px 6px;font-size:.85rem">🔬 RMBG / MODNet karşılaştır</button><button class="btn sec" id="hepBtn" type="button" style="flex:1;padding:11px 6px;font-size:.85rem">↻ Hepsini bu modelle yeniden işle</button></div>
-
-  <label class="l">Çıktı boyutu</label>
-  <select id="size">
-    <option value="665x855">665 × 855 px (~140-148 KB, e-Okul kabul etmez)</option>
-    <option value="532x684">532 × 684 px (~100-148 KB, e-Okul kabul etmez)</option>
-    <option value="399x513">399 × 513 px (e-Okul kabul etmez)</option>
-    <option value="133x171" selected>133 × 171 px (e-Okul: 35×45 mm, 20-150 KB)</option>
-  </select>
-
-  <label class="chk"><input type="checkbox" id="fx_defringe" checked><span>Kenar rengi temizleme<small>Saç ve omuz kenarındaki eski arka plan rengini siler. Yeni işlenen fotoğraflara uygulanır.</small></span></label>
-  <label class="chk"><input type="checkbox" id="fx_expo" checked><span>Işık eşitleme (hafif)<small>Çok koyu ya da çok parlak çekilenleri grubun ortalamasına yaklaştırır. Cilt tonunu zorla eşitlemez, en fazla %10-12 düzeltir.</small></span></label>
-  <label class="chk"><input type="checkbox" id="fx_ton" checked><span>Renk tonu düzeltme<small>Işık yüzü sarı, yeşil ya da maviye çektiyse doğal tona yaklaştırır (en fazla %10). Normal görünen yüzlere ve arka plan rengine dokunmaz.</small></span></label>
-  <label class="l">Sıcaklık (hepsine): <b id="tonv">0</b></label>
-  <input type="range" id="ton" min="-20" max="20" step="1" value="0" aria-label="Sıcaklık">
-  <label class="chk"><input type="checkbox" id="fx_sharp" checked><span>Hafif keskinleştirme<small>Küçültmeden sonra yüz detayını geri getirir.</small></span></label>
-  </details>
-</section>
-
-<section>
-  <button class="btn" id="start" disabled>▶ Başlat: arka planı sil, kadrajla</button>
-  <button class="btn sec" id="stop" type="button" hidden>⏹ Durdur</button>
-  <button class="btn sec" id="retry" type="button" style="margin-top:8px" hidden></button>
-  <div id="bar"><i></i></div>
-  <div id="msg"></div>
-</section>
-
-<section id="warnBox" hidden></section>
-
-<section id="gridBox" hidden>
+<div id="gridBox" hidden>
+  <div class="gh"><h2>Fotoğraflar</h2><span id="count"></span></div>
   <div id="flt" class="flt" role="group" aria-label="Fotoğrafları süz" hidden></div>
-  <button class="btn sec" id="ataBtn" type="button" style="margin:0 0 10px" hidden>🔢 Numaraları sınıf listesinden ata</button>
   <div id="grid"></div>
+  <section id="warnBox" hidden></section>
+  <section class="grp"><button class="cell" id="ataBtn" type="button" hidden><span class="ic" style="--c:#34c759"><svg class="i " aria-hidden="true"><use href="#i-no"/></svg></span><span class="t">Numaraları listeden ata</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button></section>
+</div>
+
+<h2 class="gt">Görünüm</h2>
+<section class="grp">
+  <div class="cell col"><label class="t" for="custom">Arka plan rengi</label><div class="renk"><div id="sw"></div><input type="color" id="custom" value="#ffffff" aria-label="Özel renk"></div></div>
+  <details class="adv"><summary class="cell"><span class="ic" style="--c:#8e8e93"><svg class="i " aria-hidden="true"><use href="#i-ayar"/></svg></span><span class="t">Gelişmiş ayarlar</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+  <div class="advb">
+  <div class="f col"><span class="fl"><span>Yakınlık</span><span><b id="zv">100</b>%</span></span><input type="range" id="zoom" min="80" max="130" step="5" value="100" aria-label="Yakınlık"></div>
+  <div class="f col"><span class="fl"><span>Yüzün ortadan en fazla kayması</span><span><b id="sv">16</b>%</span></span><input type="range" id="shift" min="0" max="16" step="1" value="16" aria-label="Yüzün ortadan en fazla kayması"></div>
+  <label class="f"><span class="t">Yatay ortalama</span><select id="hcenter"><option value="head" selected>Başa göre (önerilen)</option><option value="face">Yüze göre</option></select></label>
+  <label class="f"><span class="t">Dikey hizalama</span><select id="align"><option value="eye" selected>Göz hizası aynı</option><option value="head">Baş üstü boşluğu aynı</option></select></label>
+  <div id="headBox" hidden><div class="f col"><span class="fl"><span>Baş üstü boşluğu</span><span><b id="hv">5</b>%</span></span><input type="range" id="head" min="2" max="14" step="1" value="5" aria-label="Baş üstü boşluğu"></div></div>
+  <div id="eyeBox"><div class="f col"><span class="fl"><span>Göz hizası (üstten)</span><span><b id="tv">38</b>%</span></span><input type="range" id="top" min="30" max="48" step="1" value="38" aria-label="Göz hizası"></div></div>
+  <label class="f"><span class="t">Çıktı boyutu</span><select id="size">
+    <option value="133x171" selected>133 × 171 (e-Okul)</option>
+    <option value="399x513">399 × 513 (e-Okul kabul etmez)</option>
+    <option value="532x684">532 × 684 (e-Okul kabul etmez)</option>
+    <option value="665x855">665 × 855 (e-Okul kabul etmez)</option></select></label>
+  <label class="f"><span class="t">Model</span><select id="model">
+    <option value="rmbg" selected>RMBG (önerilen)</option>
+    <option value="modnet">MODNet (denemelik)</option>
+    <option value="isnet_fp16">Eski: Dengeli (yavaş)</option>
+    <option value="isnet">Eski: En iyi kenar (yavaş)</option></select></label>
+  <button class="f link" id="karBtn" type="button">RMBG ve MODNet'i karşılaştır</button>
+  <button class="f link" id="hepBtn" type="button">Hepsini bu modelle yeniden işle</button>
+  <label class="f"><span class="t">Kenar rengi temizleme<small>Saç ve omuz kenarındaki eski arka plan rengini siler. Yeni işlenenlere uygulanır.</small></span><input type="checkbox" class="sw-i" id="fx_defringe" checked></label>
+  <label class="f"><span class="t">Işık eşitleme<small>Çok koyu ya da parlak çekilenleri gruba yaklaştırır, en fazla %10-12.</small></span><input type="checkbox" class="sw-i" id="fx_expo" checked></label>
+  <label class="f"><span class="t">Renk tonu düzeltme<small>Işık yüzü sarı, yeşil ya da maviye çektiyse düzeltir, en fazla %10. Normal yüzlere dokunmaz.</small></span><input type="checkbox" class="sw-i" id="fx_ton" checked></label>
+  <label class="f"><span class="t">Hafif keskinleştirme<small>Küçültmeden sonra yüz detayını geri getirir.</small></span><input type="checkbox" class="sw-i" id="fx_sharp" checked></label>
+  <div class="f col"><span class="fl"><span>Sıcaklık (hepsine)</span><b id="tonv">0</b></span><input type="range" id="ton" min="-20" max="20" step="1" value="0" aria-label="Sıcaklık"></div>
+  </div></details>
 </section>
 
-<section>
-  <button class="btn" id="zip" disabled>⬇ Hepsini ZIP olarak indir</button>
-  <div style="height:8px"></div>
-  <label class="chk" style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:.85rem"><input type="checkbox" id="zipOrig"> Orijinal (işlenmemiş) fotoğrafları da ZIP'e ekle (orijinal klasörü)</label>
-  <div style="height:8px"></div>
-  <button class="btn sec" id="share" disabled>📤 Paylaş / Galeriye kaydet</button>
-  <div style="height:8px"></div>
-  <button class="btn sec" id="eoBtn" type="button">🏫 e-Okul'a gönder (okul numarasına göre)</button>
-  <div class="sub" id="eoInfo" style="margin:6px 0 0"></div>
-  <div style="height:8px"></div>
-  <button class="btn sec" id="clear" type="button">🗑 Listeyi temizle (yeni sınıf)</button>
-  <div class="sub" id="saveInfo" style="margin:8px 0 0">Çekimler ve düzenlemeler bu cihazda saklanır.</div>
+<h2 class="gt">Kaydet ve gönder</h2>
+<section class="grp">
+  <button class="cell" id="zip" type="button" disabled><span class="ic" style="--c:#007aff"><svg class="i " aria-hidden="true"><use href="#i-zip"/></svg></span><span class="t">ZIP olarak indir</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <button class="cell" id="share" type="button" disabled><span class="ic" style="--c:#32ade6"><svg class="i " aria-hidden="true"><use href="#i-share"/></svg></span><span class="t">Paylaş / Galeriye kaydet</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <button class="cell" id="eoBtn" type="button"><span class="ic" style="--c:#ff3b30"><svg class="i " aria-hidden="true"><use href="#i-okul"/></svg></span><span class="t">e-Okul'a gönder</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <label class="cell"><span class="t">Orijinalleri de ZIP'e ekle</span><input type="checkbox" class="sw-i" id="zipOrig"></label>
 </section>
+<p class="gf" id="eoInfo"></p>
 
-<section>
-  <button class="btn sec" id="offBtn" type="button">⬇ İnternetsiz kullanım için modelleri indir</button>
-  <div class="sub" id="offInfo" style="margin:8px 0 0"></div>
+<section class="grp">
+  <button class="cell" id="offBtn" type="button"><span class="ic" style="--c:#30b0c7"><svg class="i " aria-hidden="true"><use href="#i-wifi"/></svg></span><span class="t">İnternetsiz kullanım için indir</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
 </section>
+<p class="gf" id="offInfo"></p>
+<section class="grp"><button class="cell red" id="clear" type="button"><span class="t">Listeyi temizle</span></button></section>
+<p class="gf" id="saveInfo">Çekimler ve düzenlemeler bu cihazda saklanır.</p>
+
+<div id="dock"><div class="dockin">
+  <div id="msg" role="status"></div>
+  <div id="bar"><i></i></div>
+  <div class="row"><button class="btn sec" id="retry" type="button" hidden></button><button class="btn" id="start" type="button" disabled>Başlat</button><button class="btn sec" id="stop" type="button" hidden>Durdur</button><button class="btn" id="zip2" type="button" hidden>ZIP indir</button></div>
+</div></div>
 
 <div id="sor" role="dialog" aria-modal="true" aria-labelledby="sorT" hidden><div class="sorbox"><p id="sorT"></p><div id="sorB"></div></div></div>
 
 <div id="ed" hidden>
   <div class="edbox">
-    <div class="edtitle" id="edname"></div>
+    <div class="shn"><button class="tb" id="edcancel" type="button">İptal</button><b class="edtitle" id="edname"></b><button class="tb ana" id="edsave" type="button">Kaydet</button></div>
     <div class="edview"><canvas id="edc" width="399" height="513"></canvas></div>
     <div class="edhint">Sürükle: kaydır · İki parmak: yakınlaştır / uzaklaştır</div>
     <input type="range" id="edz" min="50" max="250" step="1" value="100">
     <div class="edhint" style="margin-top:10px">Döndürme: <b id="edrv">0.0</b>°</div>
     <input type="range" id="edr" min="-150" max="150" step="1" value="0">
     <div class="row">
-      <button class="btn sec" id="edprev">‹</button>
+      <button class="btn sec" id="edprev" aria-label="Önceki fotoğraf">‹</button>
       <button class="btn sec" id="edreset">Sıfırla</button>
-      <button class="btn sec" id="edcancel">İptal</button>
-      <button class="btn sec" id="ednext">›</button>
+      <button class="btn sec" id="ednext" aria-label="Sonraki fotoğraf">›</button>
     </div>
-    <div class="row"><button class="btn sec" id="edorig" style="flex:0 1 auto" type="button">🖼 Orijinal</button><button class="btn sec" id="edcam" style="flex:0 1 auto">📷 Yeniden çek</button><button class="btn" id="edsave">Kaydet</button></div>
+    <div class="row"><button class="btn sec" id="edorig" type="button">Orijinali düzenle</button><button class="btn sec" id="edcam" type="button">Yeniden çek</button></div>
   </div>
 </div>
 
 <div id="org" hidden>
   <div class="orgbox">
-    <div style="text-align:center;font-size:.9rem;margin-bottom:6px"><b>Orijinali düzenle</b> · <span id="orgName"></span></div>
+    <div class="shn"><button class="tb" id="orgX" type="button">Vazgeç</button><b>Orijinali düzenle <small id="orgName"></small></b><button class="tb ana" id="orgSave" type="button">Kaydet</button></div>
     <canvas id="orgC"></canvas>
     <div id="orgHint">Köşeleri sürükleyerek kırp (yandaki başka öğrenciyi, fazlalığı çıkar). Çerçeveyi ortadan tutup taşı.</div>
-    <div class="row"><button class="btn sec" id="orgL" type="button">⟲ Sola</button><button class="btn sec" id="orgR" type="button">⟳ Sağa</button><button class="btn sec" id="orgFull" type="button">⛶ Tümü</button><button class="btn sec" id="orgRaw" type="button">↺ İlk hali</button></div>
-    <div class="row"><button class="btn sec" id="orgX" type="button">Vazgeç</button><button class="btn" id="orgSave" type="button">Kaydet ve yeniden işle</button></div>
+    <div class="row"><button class="btn sec" id="orgL" type="button">Sola</button><button class="btn sec" id="orgR" type="button">Sağa</button><button class="btn sec" id="orgFull" type="button">Tümü</button><button class="btn sec" id="orgRaw" type="button">İlk hali</button></div>
   </div>
 </div>
 
 <div id="lst" hidden>
   <div class="lstbox">
-    <h3>📋 Sınıf listesi <small id="lstCls" style="color:#94a3b8;font-weight:400"></small></h3>
+    <div class="shn"><button class="tb" id="lstX" type="button">Vazgeç</button><b>Sınıf listesi <small id="lstCls"></small></b><button class="tb ana" id="lstSave" type="button">Kaydet</button></div>
     <div class="sub" style="margin:0">Listenin fotoğrafını çek (e-Okul çıktısı), Excel/CSV seç ya da metni yapıştır. Okunanları aşağıda kontrol edip düzelt.</div>
-    <div class="row"><label class="btn" for="lstCap">📷 Listenin fotoğrafını şimdi çek</label></div>
-    <div class="row"><label class="btn sec" for="lstImg">🖼 Galeriden</label><label class="btn sec" for="lstFile">📄 Excel / CSV</label></div>
+    <div class="row"><label class="btn" for="lstCap">Listenin fotoğrafını şimdi çek</label></div>
+    <div class="row"><label class="btn sec" for="lstImg">Galeriden</label><label class="btn sec" for="lstFile">Excel / CSV</label></div>
     <input id="lstCap" type="file" accept="image/*" capture="environment" hidden><input id="lstImg" type="file" accept="image/*" hidden><input id="lstFile" type="file" accept=".xlsx,.xls,.csv,.txt" hidden>
     <textarea id="lstText" placeholder="Ya da buraya yapıştır: her satırda okul no ve ad soyad (ör. 1234 AHMET YILMAZ)"></textarea>
     <div class="row"><button class="btn sec" id="lstParse" type="button">Yapıştırılanı ekle</button><button class="btn sec" id="lstAdd" type="button">+ Öğrenci ekle</button></div>
     <div id="lstMsg"></div>
-    <details id="lstRawBox" hidden style="font-size:.75rem;color:#94a3b8;margin-top:4px"><summary>Okunan ham metin (sorun olursa ekran görüntüsü at)</summary><pre id="lstRaw" style="white-space:pre-wrap;max-height:30vh;overflow:auto"></pre></details>
+    <details id="lstRawBox" hidden style="font-size:.75rem;color:var(--mut);margin-top:4px"><summary>Okunan ham metin (sorun olursa ekran görüntüsü at)</summary><pre id="lstRaw" style="white-space:pre-wrap;max-height:30vh;overflow:auto"></pre></details>
     <div id="lstRows"></div>
     <div style="margin-top:10px"><select id="lstFmt" aria-label="Dosya adı biçimi">
       <option value="nsp">Dosya adı: 1234 AHMET YILMAZ.jpg</option>
       <option value="nus">Dosya adı: 1234_AHMET_YILMAZ.jpg</option>
       <option value="no">Dosya adı: 1234.jpg (sadece okul no)</option>
     </select></div>
-    <div class="row"><button class="btn sec" id="lstX" type="button">Vazgeç</button><button class="btn sec" id="lstDel" type="button">Listeyi sil</button><button class="btn" id="lstSave" type="button">Kaydet</button></div>
+    <div class="row"><button class="btn sec red" id="lstDel" type="button">Listeyi sil</button></div>
   </div>
 </div>
 
 <div id="ata" role="dialog" aria-modal="true" aria-label="Numara atama" hidden>
   <div class="atabox">
-    <div class="row"><b id="ataT" style="flex:1"></b><button class="btn sec" id="ataX" type="button" style="flex:0 0 auto;width:auto;padding:11px 16px">Bitti</button></div>
+    <div class="shn"><span></span><b id="ataT"></b><button class="tb ana" id="ataX" type="button">Bitti</button></div>
     <img id="ataF" alt="Numara atanacak fotoğraf">
-    <div class="row"><button class="btn sec" id="ataG" type="button">◀ Önceki</button><button class="btn sec" id="ataS" type="button">Sonraki ▶</button><button class="btn sec" id="ataSil" type="button">Numarayı sil</button></div>
+    <div class="row"><button class="btn sec" id="ataG" type="button">Önceki</button><button class="btn sec" id="ataS" type="button">Sonraki</button><button class="btn sec" id="ataSil" type="button">Numarayı sil</button></div>
     <input id="ataAra" type="search" placeholder="İsim ya da numara ara" aria-label="İsim ya da numara ara" autocomplete="off">
     <div id="ataL"></div>
-    <button class="btn sec" id="ataSira" type="button">⇊ Buradan sonrasını liste sırasıyla doldur</button>
+    <button class="btn sec" id="ataSira" type="button">Buradan sonrasını liste sırasıyla doldur</button>
   </div>
 </div>
 
 <div id="kar" role="dialog" aria-modal="true" aria-label="Model karşılaştırma" hidden>
-  <div class="atabox"><div class="row"><b style="flex:1">🔬 Model karşılaştırma</b><button class="btn sec" id="karX" type="button" style="flex:0 0 auto;width:auto;padding:11px 16px">Kapat</button></div>
+  <div class="atabox"><div class="shn"><span></span><b>Model karşılaştırma</b><button class="tb ana" id="karX" type="button">Kapat</button></div>
     <div class="sub" id="karM" style="margin:8px 0" aria-live="polite"></div><div id="karL"></div>
     <div class="row" id="karB" hidden><button class="btn" id="karR" type="button">RMBG kullan</button><button class="btn" id="karN" type="button">MODNet kullan</button></div></div>
 </div>
 
 <div id="cam" hidden>
   <div class="cambox">
-    <div class="row camtop"><select id="camSel" aria-label="Kamera"></select><span id="camCnt"></span><button class="btn sec" id="camSetBtn" type="button" aria-label="Kamera ayarları" title="Kamera ayarları">⚙</button><button class="btn sec" id="camClose" type="button">Bitir</button></div>
-    <div id="camStu" hidden><button type="button" id="stuPrev" aria-label="Önceki öğrenci">◀</button><select id="stuSel" aria-label="Öğrenci seç"></select><button type="button" id="stuNext" aria-label="Sonraki öğrenci (gelmedi)">▶</button></div>
-    <div class="camview" id="camLive"><video id="camV" playsinline muted autoplay></video><div class="camguide"></div><div id="camFocus"></div><button type="button" id="camLast" aria-label="Son çekimi yeniden çek" hidden><img alt=""><span>↺</span></button><div id="ortBox" aria-live="polite" hidden></div></div>
-    <div id="tRep" hidden><div class="trbox"><div class="row"><b>🧪 Deneme raporu</b><button class="btn sec" id="tRepClr" type="button">Temizle</button><button class="btn sec" id="tRepX" type="button">Kapat</button></div><div id="tRepSum"></div><div id="tRepList"></div><div class="edhint">Deneme çekimleri fotoğraf listesine ve ZIP'e eklenmez, telefona kaydedilmez.</div></div></div>
+    <div class="row camtop"><select id="camSel" aria-label="Kamera"></select><span id="camCnt"></span><button class="btn sec" id="camSetBtn" type="button" aria-label="Kamera ayarları" title="Kamera ayarları"><svg class="i " aria-hidden="true"><use href="#i-ayar"/></svg></button><button class="btn sec" id="camClose" type="button">Bitir</button></div>
+    <div id="camStu" hidden><button type="button" id="stuPrev" aria-label="Önceki öğrenci"><svg class="i geri" aria-hidden="true"><use href="#i-chev"/></svg></button><select id="stuSel" aria-label="Öğrenci seç"></select><button type="button" id="stuNext" aria-label="Sonraki öğrenci (gelmedi)"><svg class="i " aria-hidden="true"><use href="#i-chev"/></svg></button></div>
+    <div class="camview" id="camLive"><video id="camV" playsinline muted autoplay></video><div class="camguide"></div><div id="camFocus"></div><button type="button" id="camLast" aria-label="Son çekimi yeniden çek" hidden><img alt=""><span>Yeniden çek</span></button><div id="ortBox" aria-live="polite" hidden></div></div>
+    <div id="tRep" hidden><div class="trbox"><div class="row"><b>Deneme raporu</b><button class="btn sec" id="tRepClr" type="button">Temizle</button><button class="btn sec" id="tRepX" type="button">Kapat</button></div><div id="tRepSum"></div><div id="tRepList"></div><div class="edhint">Deneme çekimleri fotoğraf listesine ve ZIP'e eklenmez, telefona kaydedilmez.</div></div></div>
     <div class="camview" id="camRev" hidden><canvas id="camC" width="399" height="513"></canvas></div>
     <div class="edhint" id="camInfo"></div>
     <div id="camLiveBtns"><div id="camSetBox" hidden></div><div id="camZoomBox" hidden>Yakınlaştır <input type="range" id="camZoom" style="flex:1"><b id="camZv"></b></div><button class="shutter" id="camShot" type="button" aria-label="Çek"></button>
-      <div class="camopts"><button type="button" id="optAuto" title="Yüz uygun olunca kendiliğinden çeker">⏱ Oto çek</button><button type="button" id="optBurst" title="Son 1 saniyenin karelerinden en iyisini seçer">🎞 Seri</button><button type="button" id="optSmart" title="Çekim uygunsa Tamam beklemeden sıradaki öğrenciye geçer, sorunluysa durur">⚡ Akıllı geçiş</button><button type="button" id="optSes" title="Sıradaki öğrencinin adını söyler, çekince ses çıkarır">🔊 Ses</button><button type="button" id="optKilit" title="İlk iyi çekimden sonra ışık ve renk ayarını sabitler">🔒 Işık kilidi</button><button type="button" id="ortBtn" title="Işık, yansıma ve arka planı ölçer">💡 Ortam</button><button type="button" id="optTest" title="Deneme: kaydetmeden çeker, arka planı siler, her kontrolü puanlar ve rapor tutar">🧪 Deneme</button><button type="button" id="testRep" hidden>📋 Rapor</button><input id="camCls" type="text" placeholder="Sınıf" autocomplete="off" aria-label="Sınıf"></div></div>
+      <div class="camopts"><button type="button" id="optAuto" title="Yüz uygun olunca kendiliğinden çeker">Oto çek</button><button type="button" id="optBurst" title="Son 1 saniyenin karelerinden en iyisini seçer">Seri</button><button type="button" id="optSmart" title="Çekim uygunsa Tamam beklemeden sıradaki öğrenciye geçer, sorunluysa durur">Akıllı geçiş</button><button type="button" id="optSes" title="Sıradaki öğrencinin adını söyler, çekince ses çıkarır">Ses</button><button type="button" id="optKilit" title="İlk iyi çekimden sonra ışık ve renk ayarını sabitler">Işık kilidi</button><button type="button" id="ortBtn" title="Işık, yansıma ve arka planı ölçer">Ortam</button><button type="button" id="optTest" title="Deneme: kaydetmeden çeker, arka planı siler, her kontrolü puanlar ve rapor tutar">Deneme</button><button type="button" id="testRep" hidden>Rapor</button><input id="camCls" type="text" placeholder="Sınıf" autocomplete="off" aria-label="Sınıf"></div></div>
     <div id="camRevBtns" hidden>
       <input id="camName" type="text" placeholder="Ad / okul no (isteğe bağlı, dosya adı olur)" autocomplete="off">
-      <div class="row"><button class="btn sec" id="camRetake" type="button">↺ Tekrar çek</button><button class="btn sec" id="camEdit" type="button">✎ Düzenle</button></div>
-      <div class="row"><button class="btn" id="camNext" type="button">✓ Tamam, sonraki çekim</button></div>
+      <div class="row"><button class="btn sec" id="camRetake" type="button">Tekrar çek</button><button class="btn sec" id="camEdit" type="button">Düzenle</button></div>
+      <div class="row"><button class="btn" id="camNext" type="button">Tamam, sonraki çekim</button></div>
     </div>
   </div>
 </div>
@@ -489,7 +549,7 @@
     b.innerHTML = l ? MOON : SUN;
     b.setAttribute("aria-label", l ? "Koyu moda geç" : "Normal moda geç");
     b.title = l ? "Koyu moda geç" : "Normal moda geç";
-    if (meta) meta.setAttribute("content", l ? "#f1f5f9" : "#0f172a");
+    if (meta) meta.setAttribute("content", l ? "#f2f2f7" : "#000000");
   }
   b.addEventListener("click", function () {
     var next = light() ? "dark" : "light";
@@ -529,7 +589,7 @@
       const k = $("#sor"), b = $("#sorB"); $("#sorT").textContent = metin; b.textContent = "";
       const bit = v => { k.hidden = true; k.onclick = null; document.removeEventListener("keydown", esc); res(v); };
       const esc = e => { if (e.key === "Escape") bit(null); };
-      secenekler.forEach(([ad, v, ana]) => { const d = document.createElement("button"); d.type = "button"; d.className = "btn" + (ana ? "" : " sec"); d.textContent = ad; d.onclick = () => bit(v); b.appendChild(d); });
+      secenekler.forEach(([ad, v, ana]) => { const d = document.createElement("button"); d.type = "button"; d.className = "btn" + (v === null ? " cancel" : ana === "red" ? " red" : ana ? " ana" : ""); d.textContent = ad; d.onclick = () => bit(v); b.appendChild(d); });
       k.onclick = e => { if (e.target === k) bit(null); };
       document.addEventListener("keydown", esc); k.hidden = false; b.firstChild.focus();
     });
@@ -649,6 +709,7 @@
     if (m) return new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
     return f.lastModified || 0;
   }
+  document.querySelector('label[for="file"]').onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#file").click(); } };
   let secimNo = 0;
   $("#file").onchange = async e => {
     let files = [...e.target.files]; e.target.value = "";   // aynı dosya yeniden seçilebilsin
@@ -657,7 +718,7 @@
     let ekle = false;
     if (items.length) {
       const v = await sor("Listede " + items.length + " fotoğraf var. Yeni seçilen " + files.length + " fotoğraf ne yapılsın?",
-        [["➕ Listeye ekle", "ekle", true], ["🗑 Eskileri sil, yenileri koy", "degistir"], ["Vazgeç", null]]);
+        [["Listeye ekle", "ekle", true], ["Eskileri sil, yenileri koy", "degistir", "red"], ["Vazgeç", null]]);
       if (!v || busy || camQ.length) return;
       ekle = v === "ekle";
     }
@@ -678,12 +739,12 @@
   const nmText = it => (it.cls ? it.cls + " · " : "") + it.name;
   function makeCell(it) {   // ızgaraya ekler; yeniden çekimde camSwap yerine taşır
     const d = document.createElement("div"); d.className = "it";
-    d.innerHTML = '<button type="button" class="del" aria-label="Bu fotoğrafı sil">✕</button><button type="button" class="orj" aria-label="Orijinal arka plana döndür">↺</button><div class="ph">⏳</div><div class="nm"></div><div class="st">bekliyor</div><input class="no" inputmode="numeric" placeholder="Okul no" aria-label="Okul numarası">';
+    d.innerHTML = '<button type="button" class="del" aria-label="Bu fotoğrafı sil"><svg class="i " aria-hidden="true"><use href="#i-x"/></svg></button><button type="button" class="orj" aria-label="Orijinal arka plana döndür"><svg class="i " aria-hidden="true"><use href="#i-orj"/></svg></button><div class="ph">⏳</div><div class="nm"></div><div class="st">bekliyor</div><input class="no" inputmode="numeric" placeholder="Okul no" aria-label="Okul numarası">';
     // istenmeyen fotoğraf tek tek silinir (listeden, ZIP'ten ve telefondaki kayıttan)
-    d.querySelector(".del").onclick = e => {
+    d.querySelector(".del").onclick = async e => {
       e.stopPropagation();
       if (busy || it.inQ) { msg("İşlem sürerken silinemez, bitince sil."); return; }
-      if (!confirm(nmText(it) + " silinsin mi? Geri alınamaz.")) return;
+      if (!(await sor(nmText(it) + " silinsin mi? Geri alınamaz.", [["Fotoğrafı sil", 1, "red"], ["Vazgeç", null]])) || busy || it.inQ) return;
       camRemove(it); noIsaret(); camAfter();
       $("#count").textContent = items.length ? items.length + " fotoğraf" : "";
       msg("Fotoğraf silindi.");
@@ -885,7 +946,7 @@
       // CPU: GPU'yu arka plan modeline bırak (ikisi aynı anda GPU kullanınca takılabiliyor)
       landmarker = await withTimeout(FaceLandmarker.createFromOptions(fs, opts("CPU")), 60000);
       faceErr = "";
-    } catch (e) { console.warn("Yüz modeli yüklenemedi, silüet yöntemi kullanılacak", e); landmarker = null; faceTried = false; faceP = null; faceErrT = Date.now(); faceErr = "yüz modeli indirilemedi, kadraj yaklaşık; internet gelince Başlat'a yeniden bas"; msg(faceErr); }
+    } catch (e) { console.warn("Yüz modeli yüklenemedi, silüet yöntemi kullanılacak", e); landmarker = null; faceTried = false; faceP = null; faceErrT = Date.now(); faceErr = "yüz modeli indirilemedi, kadraj yaklaşık; internet gelince sonra yeniden uygula"; msg(faceErr); }
   }
   let faceErr = "";
   function withTimeout(pr, ms) {
@@ -1620,6 +1681,7 @@
   }
 
   // ---------- toplu işlem ----------
+  $("#zip2").onclick = () => $("#zip").click();
   let durdur = false;
   $("#stop").onclick = () => { durdur = true; $("#stop").disabled = true; $("#stop").textContent = "Bu fotoğraf bitince duracak..."; };
   $("#start").onclick = () => isle(items);
@@ -1627,7 +1689,7 @@
   async function isle(liste) {
     if (busy || !liste.length) return;
     liste = liste.slice(); durdur = false;
-    busy = true; token++; $("#stop").hidden = false; $("#stop").disabled = false; $("#stop").textContent = "⏹ Durdur"; $("#start").hidden = true; $("#retry").hidden = true;
+    busy = true; token++; $("#stop").hidden = false; $("#stop").disabled = false; $("#stop").textContent = "Durdur"; $("#start").hidden = true; $("#retry").hidden = true;
     const t0 = performance.now(); let islenen = 0;
     $("#start").disabled = true; $("#zip").disabled = true; $("#share").disabled = true;
     try { await ensureModels(); } catch (e) { msg("Model yüklenemedi: " + e.message + " (internet bağlantısını kontrol et ya da Gelişmiş ayarlardan başka model seç)"); busy = false; $("#stop").hidden = true; $("#start").hidden = false; camAfter(); return; }
@@ -1775,7 +1837,7 @@
   // ---------- uygulama içinden çekim: çek, kontrol et, gerekirse tekrar çek / düzenle, sonrakine geç ----------
   const camV = $("#camV"), camC = $("#camC");
   function camStop() { halkaKapat(); yuzVar = false; kilit.on = false; kilit.hw = false; if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; cam.track = null; camV.srcObject = null; }
-  function camCount() { $("#camCnt").textContent = cam.test && !cam.replace ? "🧪 " + tst.list.length + " deneme" : items.length + " / 40"; }
+  function camCount() { $("#camCnt").textContent = cam.test && !cam.replace ? "" + tst.list.length + " deneme" : items.length + " / 40"; }
   function camInfo(t, cls) { const ci = $("#camInfo"); ci.className = "edhint" + (cls ? " " + cls : ""); ci.textContent = t; }
   // Kamerayı aç. Takılırsa (izin penceresi cevapsız, kamera başka sekmede / uygulamada açık, tarayıcı yüksek çözünürlüğü
   // kaldıramıyor) 10 sn sonra vazgeçilir; geç gelen akış hemen kapatılır ki kamera meşgul kalmasın.
@@ -1902,9 +1964,9 @@
     swRow("c", "Kontrast", -30, 40, yuzde);
     swRow("t", "Sıcaklık", -30, 30, v => v > 0 ? "sıcak +" + v : v < 0 ? "soğuk " + v : "0");
     rows.forEach(d => box.appendChild(d));
-    if (hw) { const h = document.createElement("div"); h.style.cssText = "color:#64748b;font-size:.72rem;margin:2px 0 0"; h.textContent = "Üsttekiler kameranın kendi ayarları, alttaki üçü görüntü ayarı."; box.insertBefore(h, rows[hw]); }
+    if (hw) { const h = document.createElement("div"); h.style.cssText = "color:var(--mut);font-size:.72rem;margin:2px 0 0"; h.textContent = "Üsttekiler kameranın kendi ayarları, alttaki üçü görüntü ayarı."; box.insertBefore(h, rows[hw]); }
     const n = document.createElement("div");
-    n.style.cssText = "color:#94a3b8;font-size:.75rem;margin-top:4px";
+    n.style.cssText = "color:var(--mut);font-size:.75rem;margin-top:4px";
     n.textContent = (hw ? "" : "Bu tarayıcı kameranın kendi ayarlarını (fener, pozlama, beyaz dengesi) açmıyor; bunlar Chrome'da var. Parlaklık / kontrast / sıcaklık çekime uygulanır. ") + (camFocusOk ? "Odaklamak için görüntüde yüze dokun." : "") + (caps.torch ? " Fener tahtada parlama yapabilir, gerekirse kapat." : "");
     box.appendChild(n);
     const b = document.createElement("button"); b.type = "button"; b.className = "btn sec"; b.textContent = "Varsayılana (otomatiğe) döndür";
@@ -2008,7 +2070,7 @@
     let r = faceIn(c);
     if (!r && rot) { const c2 = grab(360 - rot, 360), r2 = faceIn(c2); if (r2) { tamAt(); setFlip(!rotFlip); rot = 360 - rot; c = c2; r = r2; } }
     yuzVar = !!r; let yerinde = !!r;
-    if (ortAcik) { ortamCiz(c, r); if (r) camAuto(r, c, rot); okRun = 0; return camInfo("💡 Ortam ölçülüyor. Bitince 💡 düğmesine yeniden bas."); }
+    if (ortAcik) { ortamCiz(c, r); if (r) camAuto(r, c, rot); okRun = 0; return camInfo("Ortam ölçülüyor. Bitince Ortam düğmesine yeniden bas."); }
     const g = document.querySelector(".camguide"), vr = camV.getBoundingClientRect();
     const show = (ok, t) => {
       g.classList.toggle("ok", ok); g.classList.toggle("bad", !ok);
@@ -2065,7 +2127,7 @@
     camOpt.ses = !camOpt.ses; optSave(); if (!camOpt.ses) { try { speechSynthesis.cancel(); } catch (e) {} return; }
     sesHazirla(); bip("tamam"); siradakiSoyle(); if (!trSes()) camInfo("Bu cihazda Türkçe konuşma sesi yok: yalnız çekim sesi çıkar. (Telefonda Ayarlar → Metin okuma'dan Türkçe eklenebilir.)");
   };
-  $("#optKilit").onclick = () => { camOpt.kilit = !camOpt.kilit; optSave(); if (!camOpt.kilit) kilitAc(); else camInfo("🔒 İlk uygun çekimden sonra ışık ve renk sabitlenecek.", "good"); };
+  $("#optKilit").onclick = () => { camOpt.kilit = !camOpt.kilit; optSave(); if (!camOpt.kilit) kilitAc(); else camInfo("İlk uygun çekimden sonra ışık ve renk sabitlenecek.", "good"); };
 
   // ---------- ses: çekim sesi ve sıradaki öğrencinin adı ----------
   // Ad yalnız cihazdaki (localService) Türkçe sesle okunur; internetten çalışan seslere öğrenci adı gönderilmez.
@@ -2088,7 +2150,7 @@
     const st = curStu(); if (st) soyle((on || "") + "Sıradaki: " + adOku(st.name)); else if (cam.si === -2) soyle((on || "") + "Listede herkes çekildi.");
   }
 
-  // ---------- 💡 ortam kontrolü: sınıfa başlamadan ışık, yansıma ve arka plan ölçülür ----------
+  // ---------- ortam kontrolü: sınıfa başlamadan ışık, yansıma ve arka plan ölçülür ----------
   let ortAcik = false;
   $("#ortBtn").onclick = () => { ortAcik = !ortAcik; $("#ortBtn").classList.toggle("on", ortAcik); $("#ortBox").hidden = !ortAcik; if (ortAcik) $("#ortBox").textContent = "Ölçülüyor..."; };
   // c: küçük kare, r: yüz sonucu (yoksa yalnız arka plan ölçülür). [ad, uygun mu, açıklama]
@@ -2128,7 +2190,7 @@
     R.forEach(([ad, ok, t]) => { const e = document.createElement("div"); e.className = ok ? "" : "bad"; e.textContent = (ok ? "✓ " : "✗ ") + ad + ": " + t; b.appendChild(e); });
   }
 
-  // ---------- 🔒 ışık kilidi: ilk iyi çekimden sonra pozlama / beyaz dengesi sabitlenir, sınıf aynı tonda çıkar ----------
+  // ---------- ışık kilidi: ilk iyi çekimden sonra pozlama / beyaz dengesi sabitlenir, sınıf aynı tonda çıkar ----------
   // Telefonlar bu ayarı farklı uygular: kilitten önce ve sonra görüntü ölçülür, belirgin değiştiyse kilit geri alınır.
   const kilit = { on: false, sure: 0, kotu: 0, dene: false };
   const ortRenk = () => { const c = grab(0, 160), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; return [r / n, g / n, b / n]; };
@@ -2292,7 +2354,7 @@
     if (camFocusOk && now - cam.poiT > 1500 && (!cam.poi || Math.hypot(p.x - cam.poi.x, p.y - cam.poi.y) > 0.06)) {
       cam.poiT = now; cam.poi = p; camApply({ pointsOfInterest: [p] });
     }
-    if (lum < 85 && (!cap || cam.ec >= cap.max - 0.01)) return cam.caps && cam.caps.torch ? "ortam karanlık: ışığa yaklaşın ya da ⚙'den feneri açın" : "ortam karanlık: ışığa yaklaşın";
+    if (lum < 85 && (!cap || cam.ec >= cap.max - 0.01)) return cam.caps && cam.caps.torch ? "ortam karanlık: ışığa yaklaşın ya da kamera ayarlarından feneri açın" : "ortam karanlık: ışığa yaklaşın";
     if (clip > 0.12 && (!cap || cam.ec <= cap.min + 0.01)) return "yüze çok güçlü ışık geliyor, biraz yer değiştirin";
     return "";
   }
@@ -2316,8 +2378,8 @@
     stuBar();
     halkaBosalt(); requestAnimationFrame(camGuide); liveOk = false; okRun = 0; document.querySelector(".camguide").classList.remove("ok", "bad");
     if (cam.replace) camInfo("“" + cam.replace.name + "” yeniden çekiliyor. Yüzü yeşil ovale getir.");
-    else if (cam.test) camInfo("🧪 Deneme modu: çekimler kaydedilmez. Arka plan silinir, her kontrol puanlanır ve rapora eklenir." + (tst.list.length ? " (" + tst.list.length + " deneme)" : ""));
-    else if (camOpt.smart && camQ.length) camInfo("⚡ Akıllı geçiş · işlenmeyi bekleyen " + camQ.length + ". Yüzü ovale getir.");
+    else if (cam.test) camInfo("Deneme modu: çekimler kaydedilmez. Arka plan silinir, her kontrol puanlanır ve rapora eklenir." + (tst.list.length ? " (" + tst.list.length + " deneme)" : ""));
+    else if (camOpt.smart && camQ.length) camInfo("Akıllı geçiş · işlenmeyi bekleyen " + camQ.length + ". Yüzü ovale getir.");
     else camInfo(items.length >= 40 ? "40 fotoğraf sınırına ulaşıldı. Bitir'e bas." : (camOpt.auto ? "Yüzü yeşil ovale getir. Uygun olunca kendiliğinden çekilir." : "Yüzü yeşil ovale getir. Uygun olunca çerçeve yeşil olur.") + " Telefonu yan tutarak da çekebilirsin.");
   }
   async function camReview() {
@@ -2328,8 +2390,8 @@
     const w = warnsOf(it), kb = it.blob ? Math.round(it.blob.size / 1024) + " KB" : "";
     if (w.length) camInfo("⚠ " + w.join(", ") + " · " + kb + " — tekrar çekmen önerilir.", "warn");
     else camInfo("✓ Sorun görünmüyor · " + kb + (it.man ? " · elle düzeltildi" : ""), "good");
-    $("#camNext").textContent = cam.replace ? "✓ Tamam, listeye dön" : "✓ Tamam, sonraki çekim";
-    $("#camEdit").textContent = "✎ Düzenle";
+    $("#camNext").textContent = cam.replace ? "Tamam, listeye dön" : "Tamam, sonraki çekim";
+    $("#camEdit").textContent = "Düzenle";
     camCount();
   }
   function camRemove(it) {
@@ -2356,8 +2418,11 @@
       const b = document.createElement("button"); b.type = "button"; b.textContent = ad + " " + n; b.setAttribute("aria-pressed", k === flt); b.onclick = () => { flt = k; suz(); }; box.appendChild(b);
     });
     const f = FLT.find(x => x[0] === flt)[2]; items.forEach(i => { if (i.el) i.el.hidden = !f(i); });
-    const h = items.filter(i => i.hata).length, r = $("#retry"); r.hidden = busy || !h; r.textContent = "↻ Hatalı " + h + " fotoğrafı yeniden dene";
-    $("#ataBtn").hidden = !items.length; $("#gridBox").hidden = !items.length;
+    const h = items.filter(i => i.hata).length, r = $("#retry"); r.hidden = busy || !h; r.textContent = "Hatalı " + h + " fotoğrafı yeniden dene";
+    $("#ataBtn").hidden = !items.length;
+    // alttaki çubuk: işlenecek varsa Başlat, hepsi hazırsa ZIP öne çıkar
+    const bek = items.filter(i => !i.blob && !i.inQ).length, hz = items.some(i => i.blob);
+    $("#zip2").hidden = busy || bek > 0 || !hz; $("#start").classList.toggle("sec", !bek && hz); $("#start").textContent = bek || !hz ? "Başlat" + (bek ? " (" + bek + ")" : "") : "Yeniden uygula"; $("#gridBox").hidden = !items.length;
   }
   let suzT = 0; const suzSonra = () => { clearTimeout(suzT); suzT = setTimeout(suz, 120); };
   function camAfter() {
@@ -2379,7 +2444,7 @@
     loadFace().catch(() => {});                                        // canlı yüz kontrolü için önce yüz modeli
     ensureModels().catch(e => console.warn("model ön yükleme", e));    // ilk çekim beklemesin diye modeller şimdiden hazırlanır
   }
-  // ---------- 🧪 Deneme (simülasyon) modu ----------
+  // ---------- Deneme (simülasyon) modu ----------
   // Çekim tam işlenir (arka plan silme + kadraj) ama listeye, ZIP'e ve telefona kaydedilmez.
   // Her kontrol ayrı puanlanır; rapor oturum boyunca tutulur. 3-5 öğrenciyle sınıf ortamını sınamak için.
   const tst = { list: [], cur: null, seq: 0 };
@@ -2387,7 +2452,7 @@
     $("#optTest").classList.toggle("on", !!cam.test);
     $("#optTest").hidden = !!cam.replace;
     $("#testRep").hidden = !!cam.replace || !(cam.test || tst.list.length);
-    $("#testRep").textContent = "📋 Rapor" + (tst.list.length ? " (" + tst.list.length + ")" : "");
+    $("#testRep").textContent = "Rapor" + (tst.list.length ? " (" + tst.list.length + ")" : "");
   }
   $("#optTest").onclick = () => {
     if (cam.it || cam.proc) return;
@@ -2420,7 +2485,7 @@
     return R;
   }
   async function testShot(c, t0) {
-    camInfo("🧪 Deneme işleniyor: arka plan siliniyor, kontroller yapılıyor...");
+    camInfo("Deneme işleniyor: arka plan siliniyor, kontroller yapılıyor...");
     const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.97));
     const it = { file: new File([blob], "deneme.jpg", { type: "image/jpeg" }), name: "deneme", cut: null, info: null, man: null, test: true };
     const r = { n: ++tst.seq, err: "", rows: [], warn: [], img: "", sec: 0 };
@@ -2439,7 +2504,7 @@
     cam.proc = false; busy = false;
     $("#camLive").hidden = true; $("#camRev").hidden = false; $("#camLiveBtns").hidden = true; $("#camRevBtns").hidden = false;
     $("#camName").hidden = true; $("#camEdit").hidden = true;
-    $("#camNext").textContent = "✓ Rapora ekle, sonraki deneme";
+    $("#camNext").textContent = "Rapora ekle, sonraki deneme";
     $("#camInfo").style.whiteSpace = "pre-line";
     if (r.err) { camInfo("⚠ Deneme işlenemedi: " + r.err, "warn"); return; }
     const lines = r.rows.map(([n, ok, v]) => (ok === null ? "·" : ok ? "✓" : "✗") + " " + n + ": " + v).join("\n");
@@ -2447,12 +2512,12 @@
     camCount();
   }
   const TIPS = {
-    "bulanık": "telefonu sabit tut, 🎞 Seri açık kalsın, ışığı artır",
-    "gözler kapalı": "🎞 Seri açık kalsın; öğrenciye 'gözler açık' de",
+    "bulanık": "telefonu sabit tut, Seri açık kalsın, ışığı artır",
+    "gözler kapalı": "Seri açık kalsın; öğrenciye 'gözler açık' de",
     "arka plan saça/kıyafete çok benziyor": "öğrenciyi farklı renkli bir zeminin önüne al (koyu saç için açık duvar)",
     "kenar ayrımı zayıf": "düz bir duvar önünde çek ya da Ayarlar'dan diğer arka plan motorunu dene",
     "gözlükte parlama": "ışığın açısını değiştir ya da başını hafif eğsin",
-    "yüz karanlık": "pencereye dön ya da ⚙'den feneri aç",
+    "yüz karanlık": "pencereye dön ya da kamera ayarlarından feneri aç",
     "yüz çok parlak": "doğrudan güneş / flaş ışığından uzaklaş",
     "başın üstü kesik": "biraz uzaklaş ya da telefonu yukarı kaldır",
     "kenarda boşluk": "biraz yaklaş ya da öğrenciyi ortala"
@@ -2460,7 +2525,7 @@
   function testReport() {
     const L = tst.list, sum = $("#tRepSum"), box = $("#tRepList");
     box.textContent = "";
-    if (!L.length) { sum.textContent = "Henüz deneme yok. 🧪 Deneme açıkken çek, sonuçta “Rapora ekle”ye bas."; return; }
+    if (!L.length) { sum.textContent = "Henüz deneme yok. Deneme açıkken çek, sonuçta “Rapora ekle”ye bas."; return; }
     const ok = L.filter(r => !r.err && !r.warn.length).length, cnt = {};
     L.forEach(r => r.warn.forEach(w => { const k = w.replace(/ %\d+$/, ""); cnt[k] = (cnt[k] || 0) + 1; }));
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
@@ -2472,7 +2537,7 @@
     if (cons.length) add("Arka plan ayrımı: en düşük " + Math.min(...cons) + ", en yüksek " + Math.max(...cons) + " (uyarı eşiği " + BGQ.con + ")");
     const er = L.filter(r => r.err).length;
     if (er) add("⚠ " + er + " deneme işlenemedi (internet / model): bağlantıyı kontrol edip tekrar dene.");
-    if (ok === L.length) add("✓ Bu ortam uygun görünüyor; gerçek çekime geçebilirsin (🧪 Deneme'yi kapat).");
+    if (ok === L.length) add("✓ Bu ortam uygun görünüyor; gerçek çekime geçebilirsin (Deneme'yi kapat).");
     top.slice(0, 4).forEach(([k, n]) => { const t = Object.keys(TIPS).find(x => k.startsWith(x)); add("⚠ " + k + " (" + n + "/" + L.length + ")" + (t ? " → " + TIPS[t] : "")); });
     L.slice().reverse().forEach(r => {
       const d = document.createElement("div"); d.className = "tri";
@@ -2589,8 +2654,8 @@
     setSt(it, "önizleme");
     cam.proc = false; busy = false; camAfter();
     $("#camLive").hidden = true; $("#camRev").hidden = false; $("#camLiveBtns").hidden = true; $("#camRevBtns").hidden = false;
-    $("#camNext").textContent = rep ? "✓ Tamam, listeye dön" : "✓ Tamam, sonraki çekim";
-    $("#camEdit").textContent = "✎ Orijinali düzenle";
+    $("#camNext").textContent = rep ? "Tamam, listeye dön" : "Tamam, sonraki çekim";
+    $("#camEdit").textContent = "Orijinali düzenle";
     const w = pf ? warnsOf({ face: pf }) : ["yüz bulunamadı"];
     if (w.length) soyle("Kontrol et. " + w[0]);
     if (w.length) camInfo("⚠ " + w.join(", ") + " — tekrar çekmen önerilir. (Önizleme: arka plan Tamam'dan sonra arkada silinir.)", "warn");
@@ -2606,7 +2671,7 @@
   }
   $("#camLast").onclick = async () => {
     const it = son; if (!it || !items.includes(it) || cam.proc || cam.it) { $("#camLast").hidden = true; return; }
-    cam.armed = false; const v = await sor(nmText(it) + " silinip yeniden çekilsin mi?", [["↺ Yeniden çek", 1, true], ["Vazgeç", null]]);
+    cam.armed = false; const v = await sor(nmText(it) + " silinip yeniden çekilsin mi?", [["Yeniden çek", 1, true], ["Vazgeç", null]]);
     if (!v || !items.includes(it) || cam.proc) { return; }
     const j = lstGet(curCls()).findIndex(x => x.no === it.stu); camRemove(it); son = null; $("#camLast").hidden = true;
     if (j >= 0) cam.si = j; cam.armed = true; camAfter(); camLive(); siradakiSoyle();
@@ -2700,7 +2765,7 @@
   }
   $("#camNext").onclick = () => {
     const it = cam.it;
-    if (it && it.test) { if (tst.cur) tst.list.push(tst.cur); tst.cur = null; camLive(); camInfo("✓ Rapora eklendi (" + tst.list.length + " deneme). Sıradaki öğrenciyi ovale getir.", "good"); return; }
+    if (it && it.test) { if (tst.cur) tst.list.push(tst.cur); tst.cur = null; camLive(); camInfo("Rapora eklendi (" + tst.list.length + " deneme). Sıradaki öğrenciyi ovale getir.", "good"); return; }
     camQueue(it);
     if (cam.replace) closeCam();
     else { stuDedupe(); stuAdvance(); camLive(); siradakiSoyle(); if (camQ.length) camInfo("✓ Kaydedildi: " + (it ? it.name : "") + " · arkada işlenen " + camQ.length + ". Yüzü ovale getir.", "good"); }
@@ -2789,7 +2854,7 @@
     const d = await window.dsk(); if (!d) return;
     const bar = $("#dskBar");
     if (d.fs) {
-      $("#share").textContent = "📁 Fotoğrafları klasöre kaydet (İndirilenler)";
+      $("#share .t").textContent = "Klasöre kaydet (İndirilenler)";
       d.window.setOptions({ width: 1280, height: 880, minWidth: 420, minHeight: 560 }).catch(() => {});
       try { const im = new Image(); im.src = "icon-512.png"; await im.decode(); const c = document.createElement("canvas"); c.width = c.height = 256; c.getContext("2d").drawImage(im, 0, 0, 256, 256); d.app.dock.setIcon(c.toDataURL("image/png")).catch(() => {}); } catch (e) {}
       return;
@@ -2856,7 +2921,7 @@
     return f === "nus" ? (st.no + "_" + nm).replace(/ /g, "_") + ".jpg" : st.no + " " + nm + ".jpg";
   }
   const hasPhoto = (c, no) => items.some(i => (i.cls || "") === c && i.stu === no);
-  function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstBtn").textContent = n ? "📋 Sınıf listesi: " + n + " öğrenci (" + (curCls() || "sınıfsız") + ")" : "📋 Sınıf listesi (çekimde okul no + ad soyad ile adlandır)"; }
+function lstBtnTxt() { const n = lstGet(curCls()).length; $("#lstN").textContent = n ? n + " öğrenci" : "Ekle"; }
   // kamerada sıradaki öğrenci: fotoğrafı olmayan ilk öğrenci (cam.si'den sonra)
   function stuAdvance() {
     const L = lstGet(curCls()); if (!L.length) { cam.si = -1; return; }
@@ -2887,7 +2952,7 @@
   const ataSinif = it => !it.cls || it.cls === curCls();
   $("#ataBtn").onclick = () => {
     if (busy) { msg("İşlem sürüyor, bitince numara ata."); return; }
-    if (!lstGet(curCls()).length) { msg("Önce " + (curCls() || "bu sınıf") + " için sınıf listesini ekle (📋 Sınıf listesi)."); $("#lstBtn").click(); return; }
+    if (!lstGet(curCls()).length) { msg("Önce " + (curCls() || "bu sınıf") + " için sınıf listesini ekle."); $("#lstBtn").click(); return; }
     ata.L = items.filter(ataSinif);
     if (!ata.L.length) { msg("Listedeki fotoğraflar başka sınıfa ait. Sınıf / şube kutusunu kontrol et."); return; }
     const ilk = ata.L.findIndex(i => !i.stu); ata.i = ilk < 0 ? 0 : ilk;
@@ -3200,7 +3265,7 @@
   }
   $("#lstBtn").onclick = () => {
     lstW = lstGet(curCls()).map(s => ({ ...s }));
-    $("#lstCls").textContent = curCls() ? "· " + curCls() : "· (sınıf girilmedi)";
+    $("#lstCls").textContent = curCls() || "sınıf girilmedi";
     $("#lstFmt").value = fmtGet(); $("#lstText").value = "";
     $("#lst").hidden = false; document.body.style.overflow = "hidden"; lstDraw();
   };
@@ -3212,7 +3277,7 @@
     lstClose(); lstBtnTxt(); msg(L.length ? L.length + " öğrencilik liste kaydedildi. Uygulama içinden çekimde sıradaki öğrencinin adıyla kaydedilir." : "Liste boş kaydedildi.");
   };
   $("#lstX").onclick = lstClose;
-  $("#lstDel").onclick = () => { if (!lstW.length || confirm("Bu sınıfın listesi silinsin mi? (Fotoğraflar silinmez)")) { lstW = []; lstDraw(); } };
+  $("#lstDel").onclick = async () => { if (!lstW.length || await sor("Bu sınıfın listesi silinsin mi? Fotoğraflar silinmez.", [["Listeyi sil", 1, "red"], ["Vazgeç", null]])) { lstW = []; lstDraw(); } };
   $("#lstAdd").onclick = () => { lstW.push({ no: "", name: "" }); lstDraw(); const ins = $("#lstRows").querySelectorAll(".ln"); if (ins.length) ins[ins.length - 1].focus(); };
   $("#lstParse").onclick = () => { lstMerge(parseText($("#lstText").value), "Yapıştırılan"); $("#lstText").value = ""; };
   $("#lstFile").onchange = async e => {
@@ -3274,7 +3339,7 @@
       if (unsure) $("#lstMsg").textContent += " Sarı satırların numarasını kontrol et.";
       if (out.length < 3 || okunan > out.length * 3)
         $("#lstMsg").textContent = (out.length ? "Fotoğraftan yalnız " + out.length + " öğrenci güvenle okunabildi. " : "Fotoğraftaki liste okunamadı. ")
-          + "Baskı soluk ya da kâğıt parlıyor olabilir: listeyi ışığı yansıtmayacak açıdan, yakından ve düz çek. Olmazsa e-Okul'daki listeyi Excel olarak kaydedip 📄 Excel / CSV ile ekle.";
+          + "Baskı soluk ya da kâğıt parlıyor olabilir: listeyi ışığı yansıtmayacak açıdan, yakından ve düz çek. Olmazsa e-Okul'daki listeyi Excel olarak kaydedip Excel / CSV ile ekle.";
     } catch (er) { console.error(er); $("#lstMsg").textContent = "Okunamadı: " + (er.message || er) + " (internet gerekli ilk seferde)"; }
   };
   lstBtnTxt();
@@ -3291,7 +3356,7 @@
     const n = items.filter(i => i.blob && eoNo(i)).length;
     e.innerHTML = eoHelper
       ? "e-Okul yardımcısı kurulu (v" + String(eoHelper.surum).replace(/[<>&"]/g, "") + "). Okul numaralı " + n + " fotoğraf gönderilebilir."
-      : 'e-Okul yardımcısı bu tarayıcıda yok: <a href="eokul-foto.user.js">kur</a> (Tampermonkey eklentisi gerekir). Başka tarayıcıdaysan ZIP’i indir, e-Okul’daki 📷 Fotoğraf panelinden “ZIP’ten al”.';
+      : 'e-Okul yardımcısı bu tarayıcıda yok: <a href="eokul-foto.user.js">kur</a> (Tampermonkey eklentisi gerekir). Başka tarayıcıdaysan ZIP’i indir, e-Okul’daki Fotoğraf panelinden “ZIP’ten al”.';
   }
   window.addEventListener("message", e => {
     if (e.origin !== location.origin || typeof e.data !== "string" || !e.data.startsWith('{"vfY"')) return;
@@ -3325,7 +3390,8 @@
   // ---------- listeyi temizle ----------
   $("#clear").onclick = async () => {
     if (busy || cam.on) return;
-    if (items.length && !confirm(items.length + " fotoğraf listeden ve telefondan silinecek. ZIP'i indirdiysen devam et. Silinsin mi?")) return;
+    if (items.length && !(await sor(items.length + " fotoğraf listeden ve telefondan silinecek. ZIP'i indirdiysen devam et. Silinsin mi?", [["Hepsini sil", 1, "red"], ["Vazgeç", null]]))) return;
+    if (busy || cam.on) return;
     items.forEach(it => it.url && URL.revokeObjectURL(it.url));
     items = []; $("#grid").innerHTML = ""; cam.seq = 0; $("#file").value = "";
     try { await DB.clear(); } catch (e) {}
