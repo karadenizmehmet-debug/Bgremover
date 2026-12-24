@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Mehmet Karadeniz, 2026-2027">
 <meta name="copyright" content="© Mehmet Karadeniz, 2026-2027. Tüm hakları saklıdır.">
-<meta name="version" content="3.28">
+<meta name="version" content="3.29">
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -117,7 +117,7 @@
   @media (min-width:1100px){body{max-width:980px;padding:24px 32px}#grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}}
   #dskBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:.9rem}
   #dskBar[hidden]{display:none}#dskBar button{background:var(--acc);color:#04202e;font-weight:700;border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
-  #warnBox{border-color:#a16207;background:#2a2008;font-size:.82rem;line-height:1.5}
+  #warnBox{max-height:34vh;overflow:auto;border-color:#a16207;background:#2a2008;font-size:.82rem;line-height:1.5}
   #warnBox b{color:#fbbf24}
   footer{text-align:center;color:var(--mut);font-size:.72rem;margin:18px 0}
   .it.ok{cursor:pointer}
@@ -132,6 +132,8 @@
   .flt button[aria-pressed=true]{background:var(--acc);color:#04202e;border-color:var(--acc);font-weight:700}
   #ata{position:fixed;inset:0;background:var(--bg);z-index:46;display:flex;justify-content:center;padding:12px}
   #ata[hidden]{display:none}
+  #kar{position:fixed;inset:0;background:var(--bg);z-index:46;display:flex;justify-content:center;padding:12px}#kar[hidden]{display:none}
+  #karL{flex:1;overflow:auto;min-height:0;margin-bottom:8px}.kars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:.8rem;text-align:center}.kars canvas{width:100%;border-radius:8px;display:block;margin-bottom:4px}
   .atabox{width:100%;max-width:460px;display:flex;flex-direction:column;min-height:0}
   .atabox .row{flex-wrap:nowrap}.atabox .row .btn{flex:1;padding:11px 6px;font-size:.88rem}
   #ataF{display:block;height:34vh;max-width:100%;object-fit:contain;margin:8px auto;border-radius:8px;background:#fff}
@@ -273,7 +275,7 @@
 </head>
 <body>
 <div id="dskBar" hidden></div>
-<h1>e-Okul Fotoğraf Düzenleme Otomasyonu <small style="font-size:.7rem;font-weight:400;color:var(--mut);white-space:nowrap">v3.28</small><button type="button" id="temaDugme" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn"></button></h1>
+<h1>e-Okul Fotoğraf Düzenleme Otomasyonu <small style="font-size:.7rem;font-weight:400;color:var(--mut);white-space:nowrap">v3.29</small><button type="button" id="temaDugme" aria-label="Normal moda geç"></button><button type="button" class="paylasBtn"></button></h1>
 <p class="sub">Arka planı değiştirir, yüzü ortalar, e-Okul boyutuna getirir. Her şey telefonda işlenir, fotoğraflar internete gönderilmez.</p>
 
 <section>
@@ -322,9 +324,12 @@
   <label class="l">Model (hız / kalite)</label>
   <select id="model">
     <option value="rmbg" selected>RMBG (önerilen, hızlı)</option>
+    <option value="modnet">MODNet (portre modeli, denemelik)</option>
     <option value="isnet_fp16">Eski motor: Dengeli (yavaş)</option>
     <option value="isnet">Eski motor: En iyi kenar (yavaş)</option>
   </select>
+
+  <div class="row" style="margin-top:8px"><button class="btn sec" id="karBtn" type="button" style="flex:1;padding:11px 6px;font-size:.85rem">🔬 RMBG / MODNet karşılaştır</button><button class="btn sec" id="hepBtn" type="button" style="flex:1;padding:11px 6px;font-size:.85rem">↻ Hepsini bu modelle yeniden işle</button></div>
 
   <label class="l">Çıktı boyutu</label>
   <select id="size">
@@ -336,6 +341,9 @@
 
   <label class="chk"><input type="checkbox" id="fx_defringe" checked><span>Kenar rengi temizleme<small>Saç ve omuz kenarındaki eski arka plan rengini siler. Yeni işlenen fotoğraflara uygulanır.</small></span></label>
   <label class="chk"><input type="checkbox" id="fx_expo" checked><span>Işık eşitleme (hafif)<small>Çok koyu ya da çok parlak çekilenleri grubun ortalamasına yaklaştırır. Cilt tonunu zorla eşitlemez, en fazla %10-12 düzeltir.</small></span></label>
+  <label class="chk"><input type="checkbox" id="fx_ton" checked><span>Renk tonu düzeltme<small>Işık yüzü sarı, yeşil ya da maviye çektiyse doğal tona yaklaştırır (en fazla %10). Normal görünen yüzlere ve arka plan rengine dokunmaz.</small></span></label>
+  <label class="l">Sıcaklık (hepsine): <b id="tonv">0</b></label>
+  <input type="range" id="ton" min="-20" max="20" step="1" value="0" aria-label="Sıcaklık">
   <label class="chk"><input type="checkbox" id="fx_sharp" checked><span>Hafif keskinleştirme<small>Küçültmeden sonra yüz detayını geri getirir.</small></span></label>
   </details>
 </section>
@@ -350,7 +358,7 @@
 
 <section id="warnBox" hidden></section>
 
-<section>
+<section id="gridBox" hidden>
   <div id="flt" class="flt" role="group" aria-label="Fotoğrafları süz" hidden></div>
   <button class="btn sec" id="ataBtn" type="button" style="margin:0 0 10px" hidden>🔢 Numaraları sınıf listesinden ata</button>
   <div id="grid"></div>
@@ -428,13 +436,19 @@
 
 <div id="ata" role="dialog" aria-modal="true" aria-label="Numara atama" hidden>
   <div class="atabox">
-    <div class="row"><b id="ataT" style="flex:1"></b><button class="btn sec" id="ataX" type="button" style="flex:0 0 auto;padding:11px 16px">Bitti</button></div>
+    <div class="row"><b id="ataT" style="flex:1"></b><button class="btn sec" id="ataX" type="button" style="flex:0 0 auto;width:auto;padding:11px 16px">Bitti</button></div>
     <img id="ataF" alt="Numara atanacak fotoğraf">
     <div class="row"><button class="btn sec" id="ataG" type="button">◀ Önceki</button><button class="btn sec" id="ataS" type="button">Sonraki ▶</button><button class="btn sec" id="ataSil" type="button">Numarayı sil</button></div>
     <input id="ataAra" type="search" placeholder="İsim ya da numara ara" aria-label="İsim ya da numara ara" autocomplete="off">
     <div id="ataL"></div>
     <button class="btn sec" id="ataSira" type="button">⇊ Buradan sonrasını liste sırasıyla doldur</button>
   </div>
+</div>
+
+<div id="kar" role="dialog" aria-modal="true" aria-label="Model karşılaştırma" hidden>
+  <div class="atabox"><div class="row"><b style="flex:1">🔬 Model karşılaştırma</b><button class="btn sec" id="karX" type="button" style="flex:0 0 auto;width:auto;padding:11px 16px">Kapat</button></div>
+    <div class="sub" id="karM" style="margin:8px 0" aria-live="polite"></div><div id="karL"></div>
+    <div class="row" id="karB" hidden><button class="btn" id="karR" type="button">RMBG kullan</button><button class="btn" id="karN" type="button">MODNet kullan</button></div></div>
 </div>
 
 <div id="cam" hidden>
@@ -580,19 +594,20 @@
   $("#top").oninput = e => { $("#tv").textContent = e.target.value; schedule(); };
   $("#shift").oninput = e => { $("#sv").textContent = e.target.value; schedule(); };
   $("#hcenter").onchange = schedule;
+  $("#ton").oninput = e => { const v = +e.target.value; $("#tonv").textContent = v > 0 ? "sıcak +" + v : v < 0 ? "soğuk " + v : "0"; schedule(); };
   $("#head").oninput = e => { $("#hv").textContent = e.target.value; schedule(); };
   $("#align").onchange = e => { const h = e.target.value === "head"; $("#headBox").hidden = !h; $("#eyeBox").hidden = h; schedule(); };
   $("#size").onchange = schedule;
 
   // kadraj ayarları bir sonraki açılışta hatırlanır
-  const KEYS = ["zoom", "shift", "align", "hcenter", "head", "top"], EV = { align: "change", hcenter: "change" };
+  const KEYS = ["zoom", "shift", "align", "hcenter", "head", "top", "ton"], EV = { align: "change", hcenter: "change" };
   const saveSet = () => { try { const o = {}; KEYS.forEach(k => o[k] = $("#" + k).value); localStorage.setItem("bgr-ayar2", JSON.stringify(o)); } catch (e) {} };
   try {
     const sv = JSON.parse(localStorage.getItem("bgr-ayar2") || "{}");
     KEYS.forEach(k => { if (sv[k] != null) { $("#" + k).value = sv[k]; $("#" + k).dispatchEvent(new Event(EV[k] || "input")); } });
   } catch (e) {}
   KEYS.forEach(k => $("#" + k).addEventListener(EV[k] || "input", saveSet));
-  const CK = ["fx_defringe", "fx_expo", "fx_sharp"];
+  const CK = ["fx_defringe", "fx_expo", "fx_ton", "fx_sharp"];
   try { const sv = JSON.parse(localStorage.getItem("bgr-ayar3") || "{}"); CK.forEach(k => { if (sv[k] != null) $("#" + k).checked = !!sv[k]; }); } catch (e) {}
   CK.forEach(k => $("#" + k).addEventListener("change", () => {
     try { const o = {}; CK.forEach(j => o[j] = $("#" + j).checked); localStorage.setItem("bgr-ayar3", JSON.stringify(o)); } catch (e) {}
@@ -723,8 +738,8 @@
     catch (e) { console.warn("preload", e); }
     warmedModel = model;
   }
-  async function cutout(blob) {
-    if ($("#model").value === "rmbg") return rmbgCut(blob);
+  async function cutout(blob, k = $("#model").value) {
+    if (TFM[k]) return rmbgCut(blob, k);
     const cfg = dev => ({
       model: $("#model").value, device: dev, output: { format: "image/png" }, fetchArgs: { cache: "force-cache" }
     });
@@ -736,41 +751,42 @@
   }
 
   // ---------- RMBG-1.4 (transformers.js): oturum bir kez açılır, her fotoğraf hızlı işlenir ----------
-  let tf = null, rmModel = null, rmProc = null, rmDev = "GPU", rmCpu = false;
-  async function loadRmbg() {
-    if (rmModel) return;
+  let tf = null, rmDev = "GPU", rmCpu = false;
+  // rmbg: genel arka plan silme; modnet: yalnız insan portresi için eğitilmiş, daha küçük (saç kenarı farklı olabilir, karşılaştırma ekranında denenir)
+  const TFM = {
+    rmbg: { id: "briaai/RMBG-1.4", ad: "RMBG", cfg: { config: { model_type: "custom" } }, proc: { config: { do_normalize: true, do_pad: false, do_rescale: true, do_resize: true, image_mean: [0.5, 0.5, 0.5],
+      feature_extractor_type: "ImageFeatureExtractor", image_std: [1, 1, 1], resample: 2, rescale_factor: 0.00392156862745098, size: { width: 1024, height: 1024 } } }, m: null, p: null },
+    modnet: { id: "Xenova/modnet", ad: "MODNet", cfg: {}, proc: {}, m: null, p: null }
+  };
+  async function loadRmbg(k = "rmbg") {
+    const T = TFM[k]; if (T.m) return;
     msg("Model hazırlanıyor (ilk seferde indirilir, internet gerekir)...");
-    tf = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2");
+    tf = tf || await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2");
     const { AutoModel, AutoProcessor, env } = tf;
     env.allowLocalModels = false; env.useBrowserCache = true;
-    const progress_callback = p => { if (p.status === "progress" && p.progress != null) msg("Model indiriliyor: %" + Math.round(p.progress)); };
-    rmProc = await AutoProcessor.from_pretrained("briaai/RMBG-1.4", {
-      config: { do_normalize: true, do_pad: false, do_rescale: true, do_resize: true, image_mean: [0.5, 0.5, 0.5],
-        feature_extractor_type: "ImageFeatureExtractor", image_std: [1, 1, 1], resample: 2,
-        rescale_factor: 0.00392156862745098, size: { width: 1024, height: 1024 } }
-    });
+    const progress_callback = p => { if (p.status === "progress" && p.progress != null) msg(T.ad + " modeli indiriliyor: %" + Math.round(p.progress)); };
+    T.p = T.p || await AutoProcessor.from_pretrained(T.id, T.proc);
     const tries = [["webgpu", "fp16", "GPU"], ["webgpu", "fp32", "GPU"], ["wasm", "q8", "CPU"]];
     let lastErr = null;
     for (const [device, dtype, label] of tries) {
       if (rmCpu && device !== "wasm") continue;
-      try {
-        rmModel = await AutoModel.from_pretrained("briaai/RMBG-1.4", { config: { model_type: "custom" }, device, dtype, progress_callback });
-        rmDev = label; return;
-      } catch (e) { console.warn("RMBG yükleme", device, dtype, e); lastErr = e; }
+      try { T.m = await AutoModel.from_pretrained(T.id, { ...T.cfg, device, dtype, progress_callback }); T.dev = rmDev = label; return; }
+      catch (e) { console.warn(T.ad + " yükleme", device, dtype, e); lastErr = e; }
     }
     throw lastErr;
   }
-  async function rmbgCut(blob) {
+  async function rmbgCut(blob, k) {
+    const T = TFM[k];
     const { RawImage } = tf;
     const image = await RawImage.fromBlob(blob);
-    const { pixel_values } = await rmProc(image);
+    const { pixel_values } = await T.p(image);
     let out;
-    try { out = await rmModel({ input: pixel_values }); }
+    try { out = await T.m({ input: pixel_values }); }
     catch (e) {   // ekran kartı bağlantısı koptu / bellek yetmedi: kalan fotoğraflar CPU ile sürer
-      if (rmDev === "CPU") throw e;
-      console.warn("GPU hatası, CPU'ya geçiliyor", e); rmCpu = true; rmModel = null;
+      if (T.dev === "CPU") throw e;
+      console.warn("GPU hatası, CPU'ya geçiliyor", e); rmCpu = true; T.m = null;
       msg("Ekran kartı hatası: CPU ile devam ediliyor (daha yavaş)...");
-      await loadRmbg(); out = await rmModel({ input: pixel_values });
+      await loadRmbg(k); out = await T.m({ input: pixel_values });
     }
     const t = out.output || Object.values(out)[0];
     // Maske 0..1 dışına taşabiliyor (GPU'da 1.004, -0.003 gibi). Eskiden uint8'e çevrilirken 256 → 0, -1 → 255 diye
@@ -852,7 +868,7 @@
       msg("Yüz modeli hazırlanıyor...");
       const { FaceLandmarker, FilesetResolver } = await import(MP + "/vision_bundle.mjs" + (faceN++ ? "?t=" + faceN : ""));
       const fs = await FilesetResolver.forVisionTasks(MP + "/wasm");
-      const opts = d => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: d }, runningMode: "IMAGE", numFaces: 1, outputFaceBlendshapes: true });
+      const opts = d => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: d }, runningMode: "IMAGE", numFaces: 4, outputFaceBlendshapes: true });
       // CPU: GPU'yu arka plan modeline bırak (ikisi aynı anda GPU kullanınca takılabiliyor)
       landmarker = await withTimeout(FaceLandmarker.createFromOptions(fs, opts("CPU")), 60000);
       faceErr = "";
@@ -861,6 +877,13 @@
   let faceErr = "";
   function withTimeout(pr, ms) {
     return Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error("zaman aşımı")), ms))]);
+  }
+  // birden çok yüz varsa öğrenci = en büyük ve ortaya en yakın yüz; başa alınır. oteki: yanında duran, boyu yakın yüzlerin merkezleri
+  function anaYuz(r, W, H, oran) {
+    const F = r && r.faceLandmarks; if (!F || !F.length) return r;
+    const ol = F.map((L, i) => { const x = (L[234].x + L[454].x) / 2, y = (L[10].y + L[152].y) / 2, b = Math.hypot((L[10].x - L[152].x) * W, (L[10].y - L[152].y) * H); return { i, x, y, b, p: b * (1 - Math.min(0.8, Math.abs(x - 0.5) * 1.2)) }; }).sort((a, b) => b.p - a.p);
+    const B = r.faceBlendshapes || [];
+    return { faceLandmarks: ol.map(o => F[o.i]), faceBlendshapes: ol.map(o => B[o.i]), oteki: ol.slice(1).filter(o => o.b > ol[0].b * oran).map(o => [o.x, o.y]) };
   }
   async function findFace(blob) {
     if (!landmarker) return null;
@@ -871,7 +894,7 @@
       const cv = document.createElement("canvas");
       cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
       cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
-      const r = landmarker.detect(cv);
+      const r = anaYuz(landmarker.detect(cv), cv.width, cv.height, 0.4);
       const L = r.faceLandmarks && r.faceLandmarks[0];
       if (!L) return null;
       const w = bmp.width, h = bmp.height, P = i => [L[i].x * w, L[i].y * h];
@@ -888,7 +911,7 @@
       const cats = (r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || [];
       const bs = n => { const c = cats.find(b => b.categoryName === n); return c ? c.score : 0; };
       const q = { yaw: dl + dr > 1 ? (dl - dr) / (dl + dr) : 0, tilt, blink: (bs("eyeBlinkLeft") + bs("eyeBlinkRight")) / 2, jaw: bs("jawOpen"), small: ec / h,
-        blur: sharpness(cv, e[0] * (cv.width / w), (e[1] + chin[1]) / 2 * (cv.height / h), ec * 0.9 * (cv.width / w)), glare: glareFrac(cv, L) };
+        blur: sharpness(cv, e[0] * (cv.width / w), (e[1] + chin[1]) / 2 * (cv.height / h), ec * 0.9 * (cv.width / w)), glare: glareFrac(cv, L), oteki: r.oteki || [], baska: !!(r.oteki && r.oteki.length) };
       return { ex: e[0], ey: e[1], ec, ang, q };
     } finally { if (bmp.close) bmp.close(); }
   }
@@ -925,6 +948,37 @@
       s += v; s2 += v * v; n++;
     }
     return s2 / n - (s / n) * (s / n);
+  }
+  // Renk tonu düzeltme: sınıf ışığı / tahta yansıması cildi sarı, yeşil ya da maviye çekebilir. Yüzün renk açısı (Lab)
+  // doğal cilt aralığının dışındaysa (her ten renginde 35°-72°) aralığın kenarına kadar, kanal başına en çok %10 düzeltilir.
+  // Aralıktaki yüzlere dokunulmaz; ten rengi açılmaz, koyulaştırılmaz (parlaklık korunur).
+  const srgbLin = v => (v /= 255) <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  function labAci(r, g, b) {
+    const R = srgbLin(Math.min(255, r)), G = srgbLin(Math.min(255, g)), B = srgbLin(Math.min(255, b)), f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    const X = f((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.9505), Y = f(0.2126 * R + 0.7152 * G + 0.0722 * B), Z = f((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.089);
+    const a = 500 * (X - Y), bb = 200 * (Y - Z); return { h: Math.atan2(bb, a) * 180 / Math.PI, c: Math.hypot(a, bb) };
+  }
+  function tonBul(r, g, b) {
+    const LO = 35, HI = 72, uz = h => h < LO - 143 ? h + 360 - HI : h > HI ? h - HI : h < LO ? LO - h : 0, o = labAci(r, g, b);
+    if (!uz(o.h)) return null;
+    const Y = (x, y, z) => 0.299 * x + 0.587 * y + 0.114 * z, y0 = Y(r, g, b);
+    let best = null;
+    for (let t = -10; t <= 10; t++) for (let m = -10; m <= 10; m++) {   // t: sıcak-soğuk, m: yeşil-eflatun
+      let k = [1 + t / 100, 1 - m / 100, 1 - t / 100]; const n = y0 / Y(r * k[0], g * k[1], b * k[2]); k = k.map(v => Math.min(1.1, Math.max(0.9, v * n)));
+      const sk = uz(labAci(r * k[0], g * k[1], b * k[2]).h) + 0.35 * Math.hypot(t, m);
+      if (!best || sk < best.sk) best = { sk, k, d: Math.hypot(t, m) };
+    }
+    return best.d < 1.5 ? null : best.k;
+  }
+  function yuzTon(it) {
+    if (!it.face) return null;
+    const m = it.info.low, { ex, ey, ec } = it.face, v = [];
+    const xa = Math.max(0, Math.floor((ex - 0.4 * ec) / m.kx)), xb = Math.min(m.sw - 1, Math.floor((ex + 0.4 * ec) / m.kx));
+    const ya = Math.max(0, Math.floor((ey + 0.12 * ec) / m.ky)), yb = Math.min(m.sh - 1, Math.floor((ey + 0.55 * ec) / m.ky));   // yanak - burun
+    for (let y = ya; y <= yb; y++) for (let i = xa; i <= xb; i++) { const p = (y * m.sw + i) * 4; if (m.d[p + 3] > 240) { const l = m.d[p] + m.d[p + 1] + m.d[p + 2]; if (l > 90 && Math.max(m.d[p], m.d[p + 1], m.d[p + 2]) < 250) v.push([l, m.d[p], m.d[p + 1], m.d[p + 2]]); } }
+    if (v.length < 30) return null;
+    v.sort((a, b) => a[0] - b[0]); const o = v.slice(v.length >> 2, Math.ceil(v.length * 0.75)), ort = k => o.reduce((s, q) => s + q[k], 0) / o.length;   // sakal / parlama uçları hariç
+    return tonBul(ort(1), ort(2), ort(3));
   }
   // Işık eşitleme için yüz bölgesinin ortalama parlaklığı (düşük çözünürlüklü kopyadan)
   function faceLum(it) {
@@ -982,6 +1036,7 @@
     const w = [];
     if (!it.face) { if (landmarker) w.push("yüz bulunamadı"); return w; }
     const q = it.face.q; if (!q) return w;
+    if (q.baska) w.push("kadrajda başka kişi var");
     if (q.blink > 0.5) w.push("gözler kapalı");
     if (Math.abs(q.yaw) > 0.2) w.push("baş yana dönük");
     if (q.tilt > 0.17) w.push("baş eğik");
@@ -1096,7 +1151,7 @@
     const f = document.createElement("canvas"); f.width = c.width; f.height = c.height;
     const fx = f.getContext("2d", { willReadFrequently: true }); fx.imageSmoothingQuality = "high"; fn(fx);
     const id = fx.getImageData(0, 0, f.width, f.height), d = id.data;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] *= g; d[i + 1] *= g; d[i + 2] *= g; }
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { d[i] *= g[0]; d[i + 1] *= g[1]; d[i + 2] *= g[2]; }
     fx.putImageData(id, 0, 0); x.drawImage(f, 0, 0);
   }
 
@@ -1209,7 +1264,8 @@
     if (man === undefined) man = it.man;
     const zoom = $("#zoom").value / 100, eyePct = $("#top").value / 100, headT = $("#align").value === "head" ? $("#head").value / 100 : null;
     let c = document.createElement("canvas"), x;
-    const gain = $("#fx_expo").checked ? (it.gain || 1) : 1;
+    const g1 = $("#fx_expo").checked ? (it.gain || 1) : 1, sic = $("#ton").value / 100, wb = $("#fx_ton").checked && it.wb || [1, 1, 1];
+    const gain = g1 === 1 && !sic && wb[0] === 1 && wb[1] === 1 && wb[2] === 1 ? 1 : [g1 * wb[0] * (1 + sic * 0.5), g1 * wb[1], g1 * wb[2] * (1 - sic * 0.5)];
     if (it.face) {
       // Yüz noktalarına göre sabit kadraj: göz hizası ve göz-çene mesafesi her fotoğrafta aynı (kenara taşmadıkça)
       const { ex, ey } = it.face;
@@ -1491,7 +1547,7 @@
     return it.cut;
   }
   // fotoğrafın hangi ayarlarla çizildiği: ayar değişince eskiyenler ZIP / gönderim öncesi mutlaka yenilenir
-  const ayarSig = () => [bg, ...["zoom", "shift", "align", "hcenter", "head", "top", "size"].map(k => $("#" + k).value), $("#fx_expo").checked, $("#fx_sharp").checked].join("|");
+  const ayarSig = () => [bg, ...["zoom", "shift", "align", "hcenter", "head", "top", "size"].map(k => $("#" + k).value), $("#fx_expo").checked, $("#fx_sharp").checked, $("#fx_ton").checked, $("#ton").value].join("|");
   async function tazele() {
     for (let tur = 0; tur < 5; tur++) {
       const L = items.filter(i => i.blob && i.sig !== ayarSig()); if (!L.length) return;
@@ -1514,7 +1570,7 @@
     if (!modelsP || modelsKey !== k) {
       modelsKey = k;
       modelsP = (async () => {
-        if (k === "rmbg") await loadRmbg(); else { await loadLib(); await warm(); }
+        if (TFM[k]) await loadRmbg(k); else { await loadLib(); await warm(); }
         await loadFace();
         if (landmarker) try { localStorage.setItem("bgr-offline", "1"); } catch (e) {}
       })().catch(e => { modelsP = null; throw e; });
@@ -1522,15 +1578,17 @@
     return modelsP.then(() => { if (!landmarker) return loadFace(); });   // yüz modeli inmediyse sonraki işlemde yeniden denenir
   }
   // tek fotoğraf: arka planı sil, kişiyi ve yüzü ölç
-  async function processItem(it, test) {
+  async function processItem(it, test, k = $("#model").value) {
     const src = await prepare(it.file);
-    const out = await withTimeout(cutout(src), 240000);
+    const out = await withTimeout(cutout(src, k), 240000);
     it.cut = await createImageBitmap(out);
-    if ($("#model").value !== "rmbg") it.cut = await fillHoles(it.cut);   // RMBG'de maske zaten temizlendi
+    if (!TFM[k]) it.cut = await fillHoles(it.cut);   // RMBG'de maske zaten temizlendi
     if ($("#fx_defringe").checked) { try { it.cut = await defringeBitmap(it.cut); } catch (e) { console.warn("kenar temizleme", e); } }
     it.info = analyze(it.cut);
     try { it.face = await withTimeout(findFace(src), 15000); } catch (e) { console.warn("yüz", e); it.face = null; }
-    it.lum = it.face ? faceLum(it) : 0;
+    // arka plandaki kişi model tarafından silindiyse sorun yok; yüzü kesik görüntüde duruyorsa uyarılır
+    if (it.face && it.face.q.baska) { const m = it.info.low; it.face.q.baska = it.face.q.oteki.some(([x, y]) => m.d[(Math.min(m.sh - 1, Math.max(0, Math.floor(y * m.sh))) * m.sw + Math.min(m.sw - 1, Math.max(0, Math.floor(x * m.sw)))) * 4 + 3] > 128); }
+    it.lum = it.face ? faceLum(it) : 0; it.wb = yuzTon(it);
     try { it.bgq = await bgCheck(src, it.cut); } catch (e) { console.warn("arka plan ölçümü", e); it.bgq = null; }
     it.cw = it.cut.width; it.ch = it.cut.height;
     if (!test) { kesikDokun(it); if (acikS.length > ACIK - 2) await persistCut(it); }   // çok fotoğrafta PNG kopyası hemen alınır ki bellek boşalabilsin
@@ -1538,11 +1596,14 @@
   }
 
   // işlenmiş hali atılır, sonraki işlemde baştan yapılır
-  function sifirla(it) { if (it.cut && it.cut.close) it.cut.close(); it.cut = null; it.cutBlob = null; it.info = null; it.face = null; it.lum = 0; it.fk = null; it.headCx = null; it.yuzYok = false; it.bgq = null; }
+  function sifirla(it) { if (it.cut && it.cut.close) it.cut.close(); it.cut = null; it.cutBlob = null; it.info = null; it.face = null; it.lum = 0; it.fk = null; it.headCx = null; it.yuzYok = false; it.bgq = null;
+    if (it.url) URL.revokeObjectURL(it.url); it.url = null; it.blob = null; it.hata = false; it.wb = null;   // eski çıktı ZIP'e karışmasın
+    if (it.el) { it.el.querySelector(".ph").textContent = "⏳"; setSt(it, "bekliyor"); }
+  }
   async function yuzBul(it) {
     if (it.yuzYok) return;
     try { it.face = await withTimeout(findFace(await prepare(it.file)), 15000); } catch (e) { console.warn("yüz", e); it.face = null; }
-    it.yuzYok = !it.face; it.fk = null; it.headCx = null; it.lum = it.face ? faceLum(it) : 0; if (it.face) persist(it);
+    it.yuzYok = !it.face; it.fk = null; it.headCx = null; it.lum = it.face ? faceLum(it) : 0; it.wb = yuzTon(it); if (it.face) persist(it);
   }
 
   // ---------- toplu işlem ----------
@@ -1563,7 +1624,7 @@
       if (!items.includes(it)) { done++; continue; }
       if (it.inQ) { done++; continue; }   // hızlı çekim kuyruğu zaten işliyor
       if (!kesikVar(it)) {
-        setSt(it, "işleniyor..."); msg((done + 1) + " / " + liste.length + " işleniyor (" + ($("#model").value === "rmbg" ? rmDev : (cpuOnly ? "CPU" : "GPU")) + ")...");
+        setSt(it, "işleniyor..."); msg((done + 1) + " / " + liste.length + " işleniyor (" + (TFM[$("#model").value] ? rmDev : (cpuOnly ? "CPU" : "GPU")) + ")...");
         try { await processItem(it); it.hata = false; islenen++; } catch (e) { console.error(e); it.hata = true; setSt(it, "hata", "er"); done++; prog(done / liste.length); continue; }
       }
       if (!it.face && landmarker && it.file) await yuzBul(it);   // önceki işlemde yüz modeli yoktu
@@ -1581,6 +1642,46 @@
     msg((durdur ? "Durduruldu. " : "") + ok + " fotoğraf hazır." + (kalan ? " " + kalan + " tanesi işlenmedi." : "") + " Kadrajı elle düzeltmek için fotoğrafa dokun." + (faceErr ? " (" + faceErr + ")" : ""));
     camAfter();
   }
+
+  // ---------- model karşılaştırma: aynı fotoğraf iki modelle işlenir, yan yana gösterilir; listedeki fotoğraflar değişmez ----------
+  let karDur = false;
+  $("#karBtn").onclick = async () => {
+    const L = items.filter(i => i.file).slice(0, 5);
+    if (busy || camQ.length) { msg("İşlem sürüyor, bitince dene."); return; }
+    if (!L.length) { await sor("Önce fotoğraf seç. İlk 5 fotoğraf iki modelle işlenip yan yana gösterilir.", [["Tamam", null, true]]); return; }
+    busy = true; karDur = false; $("#start").disabled = true; $("#kar").hidden = false; $("#karB").hidden = true; document.body.style.overflow = "hidden";
+    const say = t => { $("#karM").textContent = t; }, box = $("#karL"), sure = { rmbg: 0, modnet: 0 }; box.textContent = "";
+    const goz = setInterval(() => { if (/indiriliyor|hazırlanıyor|hatası/.test($("#msg").textContent)) say($("#msg").textContent); }, 400);
+    try {
+      await loadFace();
+      const kutu = L.map(it => { const d = document.createElement("div"); d.className = "kars"; box.appendChild(d); return d; });
+      for (const k of ["rmbg", "modnet"]) {   // önce bir model, sonra öteki: süreler yükleme beklemesiyle karışmasın
+        await loadRmbg(k);
+        for (const [n, it] of L.entries()) {
+          if (karDur) return;
+          say(TFM[k].ad + ": " + (n + 1) + " / " + L.length + " işleniyor...");
+          const g = { file: it.file, man: null, gain: 1, wb: it.wb || null }, t0 = performance.now();
+          await processItem(g, true, k); const sn = (performance.now() - t0) / 1000; sure[k] += sn;
+          const c = render(g, 399, 513), d = document.createElement("div"); d.append(c, TFM[k].ad + " · " + sn.toFixed(1) + " sn"); kutu[n].appendChild(d);
+          if (g.cut && g.cut.close) g.cut.close();
+        }
+      }
+      say("Saç ve omuz kenarına bak, iyi olanı seç. Ortalama süre: RMBG " + (sure.rmbg / L.length).toFixed(1) + " sn, MODNet " + (sure.modnet / L.length).toFixed(1) + " sn.");
+      $("#karB").hidden = false;
+    } catch (e) { console.error(e); say("Karşılaştırılamadı: " + (e.message || e) + " (ilk seferde internet gerekir)"); }
+    finally { clearInterval(goz); busy = false; $("#start").disabled = !items.length; }
+  };
+  const karKapat = () => { karDur = true; $("#kar").hidden = true; document.body.style.overflow = ""; $("#karL").textContent = ""; };
+  $("#karX").onclick = karKapat;
+  const karSec = async k => { const degisti = $("#model").value !== k; $("#model").value = k; $("#model").dispatchEvent(new Event("change")); karKapat(); if (degisti && items.some(kesikVar)) await hepsiniIsle(); };
+  $("#karR").onclick = () => karSec("rmbg"); $("#karN").onclick = () => karSec("modnet");
+  async function hepsiniIsle() {
+    if (busy || camQ.length || !items.length) return;
+    if (!(await sor(items.length + " fotoğraf " + $("#model").selectedOptions[0].textContent + " ile baştan işlensin mi? Elle kadraj ayarların korunur.", [["Baştan işle", 1, true], ["Vazgeç", null]]))) return;
+    if (busy || camQ.length) return;
+    items.forEach(sifirla); isle(items);
+  }
+  $("#hepBtn").onclick = hepsiniIsle;
 
   // ---------- elle kadraj düzeltme: dokun, sürükle, iki parmakla yakınlaştır ----------
   const ed = { it: null, man: null, ptr: new Map(), prev: null, raf: 0 }, edc = $("#edc");
@@ -1861,7 +1962,7 @@
     }
     return c;
   }
-  const faceIn = c => { try { const r = landmarker.detect(c); return r.faceLandmarks && r.faceLandmarks[0] ? r : null; } catch (e) { return null; } };
+  const faceIn = c => { try { const r = anaYuz(landmarker.detect(c), c.width, c.height, 0.6); return r.faceLandmarks && r.faceLandmarks[0] ? r : null; } catch (e) { return null; } };
 
   // ---------- canlı yüz kontrolü: yüz ovale oturunca çerçeve yeşil olur, "Uygun, çek" yazar ----------
   let liveOk = false;
@@ -1894,6 +1995,7 @@
     const cats = (r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || [];
     const bs = n => { const k = cats.find(b => b.categoryName === n); return k ? k.score : 0; };
     const h = [];
+    if (r.oteki && r.oteki.some(([x]) => Math.abs(x - 0.5) * W < gw / 2)) h.push("kadrajda başka kişi var");
     if (ec < tgtEc * 0.75) h.push("biraz yaklaş");
     else if (ec > tgtEc * 1.35) h.push("biraz uzaklaş");
     if (ex < 0.42) h.push("telefonu sola çevir");
@@ -2118,7 +2220,7 @@
     });
     const f = FLT.find(x => x[0] === flt)[2]; items.forEach(i => { if (i.el) i.el.hidden = !f(i); });
     const h = items.filter(i => i.hata).length, r = $("#retry"); r.hidden = busy || !h; r.textContent = "↻ Hatalı " + h + " fotoğrafı yeniden dene";
-    $("#ataBtn").hidden = !items.length;
+    $("#ataBtn").hidden = !items.length; $("#gridBox").hidden = !items.length;
   }
   let suzT = 0; const suzSonra = () => { clearTimeout(suzT); suzT = setTimeout(suz, 120); };
   function camAfter() {
@@ -2374,8 +2476,8 @@
       const it = camQ[0];
       if (items.includes(it)) {
         setSt(it, "işleniyor...");
-        try { await ensureModels(); await processItem(it); await renderItem(it); it.qFail = false; }
-        catch (e) { console.error(e); it.qFail = true; setSt(it, "hata — Başlat'a bas", "er"); }
+        try { await ensureModels(); await processItem(it); await renderItem(it); it.qFail = false; it.hata = false; }
+        catch (e) { console.error(e); it.qFail = true; it.hata = true; setSt(it, "hata — Başlat'a bas", "er"); }
       }
       it.inQ = false; camQ.shift(); camAfter();
       if (!cam.on) { const bad = items.filter(i => i.qFail && !kesikVar(i)).length;
@@ -3073,8 +3175,17 @@
   };
 
   // ---------- internetsiz kullanım: modeller bir kez indirilir, servis çalışanı saklar ----------
-  const offTxt = () => { let ok = false; try { ok = localStorage.getItem("bgr-offline") === "1"; } catch (e) {}
-    $("#offInfo").textContent = ok ? "✓ Modeller bu telefonda hazır. İnternet olmadan da çalışır (ilk açılış hariç)." : "Okulda internet zayıfsa bir kez Wi-Fi'de indir (yaklaşık 100 MB). Telefonda ana ekrana da ekleyebilirsin."; };
+  // etiket, dosyalar önbellekte gerçekten duruyorsa "hazır" der (tarayıcı yer açmak için silmiş olabilir)
+  const offTxt = async () => {
+    let ok = false;
+    try {
+      const u = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) u.push(r.url);
+      const id = (TFM[$("#model").value] || {}).id;
+      ok = !!id && u.some(x => x.includes(id) && /\.onnx/.test(x)) && u.some(x => /face_landmarker\.task/.test(x)) && u.some(x => /@huggingface\/transformers/.test(x));
+    } catch (e) {}
+    $("#offInfo").textContent = ok ? "✓ Seçili model bu cihazda hazır, internet olmadan da çalışır. (Sınıf listesini fotoğraftan / Excel'den okumak ilk seferde internet ister.)" : "Okulda internet zayıfsa bir kez Wi-Fi'de indir (yaklaşık 100 MB). Telefonda ana ekrana da ekleyebilirsin.";
+  };
+  $("#model").addEventListener("change", offTxt);
   offTxt();
   const offMark = () => { try { localStorage.setItem("bgr-offline", "1"); } catch (e) {} offTxt(); };
   $("#offBtn").onclick = async () => {
@@ -3101,7 +3212,7 @@
     msg("Önceki çalışmadan " + items.length + " fotoğraf geri yükleniyor...");
     for (const it of items) {
       if (!it.cutBlob) continue;
-      try { await kesikAc(it); it.cw = it.cut.width; it.ch = it.cut.height; it.info = analyze(it.cut); it.lum = it.face ? faceLum(it) : 0; }
+      try { await kesikAc(it); it.cw = it.cut.width; it.ch = it.cut.height; it.info = analyze(it.cut); it.lum = it.face ? faceLum(it) : 0; it.wb = yuzTon(it); }
       catch (e) { console.warn("geri yükleme", e); it.cut = null; }
     }
     updateGains();
